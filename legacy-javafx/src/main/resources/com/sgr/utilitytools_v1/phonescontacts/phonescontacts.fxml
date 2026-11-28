@@ -6,7 +6,7 @@
 
 <BorderPane prefHeight="500.0"
             prefWidth="750.0"
-            xmlns="http://javafx.com/javafx/25"
+            xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.sgr.utilitytools_v1.phonescontacts.PhonesContactsController"
             stylesheets="@phonescontacts.css"
@@ -33,7 +33,8 @@
                         onAction="#addContatos"
                         styleClass="primary-button"/>
 
-                <Button text="✎ Editar"/>
+                <Button text="✎ Editar"
+                        onAction="#editarContato"/>
 
             </HBox>
 
@@ -52,7 +53,8 @@
                     <Insets top="15" right="20" bottom="20" left="20"/>
                 </padding>
 
-                <TextField promptText="🔍 Pesquisar contato..."
+                <TextField fx:id="searchField"
+                           promptText="🔍 Pesquisar contato..."
                            prefHeight="35"/>
 
                 <ListView fx:id="lista"
@@ -73,7 +75,8 @@
                           prefWidth="400"
                           styleClass="modal-card">
 
-                        <Label text="Adicionar Contato"
+                        <Label fx:id="lblTituloModal"
+                               text="Adicionar Contato"
                                styleClass="subtitle"/>
 
                         <Label text="Nome"/>
@@ -89,7 +92,8 @@
 
                         <HBox spacing="15">
 
-                            <Button text="Cancelar"/>
+                            <Button text="Cancelar"
+                                    onAction="#cancelarContato"/>
 
                             <Button text="Salvar"
                                     onAction="#salvarContato"

@@ -1,75 +1,132 @@
 package com.sgr.utilitytools_v1.phonescontacts;
 
+import com.sgr.utilitytools_v1.util.Dialogs;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Pane;
 
 import java.net.URL;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
 public class PhonesContactsController implements Initializable {
 
-    @FXML
-    private Pane paineadd;
-    @FXML
-    private TextField name;
-    @FXML
-    private TextField telefone;
-    @FXML
-    private ChoiceBox<String> myChoiceBox;
-    @FXML
-    private ChoiceBox<String> atribuir;
-    @FXML
-    private ListView<String> lista;
+    private static final List<String> PRACAS =
+            List.of("Rio de Janeiro", "São Paulo", "Belo Horizonte", "Brasília");
 
+    @FXML private Pane paineadd;
+    @FXML private Label lblTituloModal;
+    @FXML private TextField name;
+    @FXML private TextField telefone;
+    @FXML private TextField searchField;
+    @FXML private ChoiceBox<String> myChoiceBox;
+    @FXML private ChoiceBox<String> atribuir;
+    @FXML private ListView<PhonesContacts> lista;
 
-    private final ObservableList<String> Rio = FXCollections.observableArrayList();
-    private final ObservableList<String> Sp = FXCollections.observableArrayList();
-    private final ObservableList<String> Minas = FXCollections.observableArrayList();
-    private final ObservableList<String> Bsb = FXCollections.observableArrayList();
-
-    Map<String, ObservableList<String>> contatos = new HashMap<>();
-
+    // LinkedHashMap mantém a ordem das praças no ChoiceBox.
+    private final Map<String, ObservableList<PhonesContacts>> contatos = new LinkedHashMap<>();
+    private FilteredList<PhonesContacts> filtrada;
+    private PhonesContacts editando; // null = adicionando
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         paineadd.setVisible(false);
 
-        contatos.put("Rio de Janeiro", Rio);
-        contatos.put("São Paulo", Sp);
-        contatos.put("Belo Horizonte", Minas);
-        contatos.put("Brasília", Bsb);
+        for (String praca : PRACAS) {
+            contatos.put(praca, FXCollections.observableArrayList());
+        }
 
         myChoiceBox.getItems().addAll(contatos.keySet());
         atribuir.getItems().addAll(contatos.keySet());
 
-        myChoiceBox.setOnAction(this::getPraca);
+        myChoiceBox.setOnAction(e -> carregarPraca());
+        searchField.textProperty().addListener((obs, oldText, newText) -> aplicarFiltro());
 
+        myChoiceBox.getSelectionModel().selectFirst();
+        carregarPraca();
     }
 
+    private void carregarPraca() {
+        ObservableList<PhonesContacts> base = contatos.get(myChoiceBox.getValue());
+        if (base == null) return;
 
-    private void getPraca(javafx.event.ActionEvent actionEvent) {
-        lista.setItems(contatos.get(myChoiceBox.getValue()));
-        lista.setVisible(true);
+        filtrada = new FilteredList<>(base);
+        aplicarFiltro();
+        lista.setItems(filtrada);
     }
 
+    private void aplicarFiltro() {
+        if (filtrada == null) return;
+        String query = searchField.getText();
+        filtrada.setPredicate(c -> ContactFilter.matches(c, query));
+    }
+
+    @FXML
     public void addContatos() {
+        editando = null;
+        lblTituloModal.setText("Adicionar Contato");
         name.clear();
         telefone.clear();
+        atribuir.setValue(myChoiceBox.getValue());
         paineadd.setVisible(true);
-
     }
 
-    public void salvarContato() {
+    @FXML
+    public void editarContato() {
+        PhonesContacts selecionado = lista.getSelectionModel().getSelectedItem();
+        if (selecionado == null) {
+            Dialogs.warn("Editar contato", "Selecione um contato na lista para editar.");
+            return;
+        }
+        editando = selecionado;
+        lblTituloModal.setText("Editar Contato");
+        name.setText(selecionado.getNome());
+        telefone.setText(selecionado.getTelefone());
+        atribuir.setValue(selecionado.getPraca());
+        paineadd.setVisible(true);
+    }
 
-        contatos.get(atribuir.getValue()).add(name.getText() + " - " + telefone.getText());
+    @FXML
+    public void salvarContato() {
+        String nome = name.getText().trim();
+        String fone = telefone.getText().trim();
+        String praca = atribuir.getValue();
+
+        if (nome.isEmpty() || fone.isEmpty() || praca == null) {
+            Dialogs.warn("Campos obrigatórios", "Informe nome, telefone e praça.");
+            return;
+        }
+        if (!fone.matches(".*\\d.*")) {
+            Dialogs.warn("Telefone inválido", "O telefone/ramal deve conter números.");
+            return;
+        }
+
+        if (editando != null) {
+            contatos.get(editando.getPraca()).remove(editando);
+        }
+        contatos.get(praca).add(new PhonesContacts(nome, fone, praca));
+        editando = null;
+        paineadd.setVisible(false);
+
+        // Mostra a praça onde o contato foi salvo.
+        if (!praca.equals(myChoiceBox.getValue())) {
+            myChoiceBox.setValue(praca);
+        }
+        carregarPraca();
+    }
+
+    @FXML
+    public void cancelarContato() {
+        editando = null;
         paineadd.setVisible(false);
     }
 }

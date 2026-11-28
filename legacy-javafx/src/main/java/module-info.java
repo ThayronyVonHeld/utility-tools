@@ -2,8 +2,6 @@ module com.sgr.utilitytools_v1 {
 
     requires javafx.controls;
     requires javafx.fxml;
-    requires javafx.web;
-    requires javafx.swing;
     requires javafx.media;
     requires javafx.graphics;
     requires java.desktop;
@@ -20,6 +18,7 @@ module com.sgr.utilitytools_v1 {
     opens com.sgr.utilitytools_v1.clock.alarm to javafx.fxml;
     opens com.sgr.utilitytools_v1.clock.timer to javafx.fxml;
     opens com.sgr.utilitytools_v1.phonescontacts to javafx.fxml;
+    opens com.sgr.utilitytools_v1.passwordsafe to javafx.fxml;
 
     exports com.sgr.utilitytools_v1.app;
 }
