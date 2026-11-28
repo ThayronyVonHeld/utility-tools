@@ -5,6 +5,8 @@ module com.sgr.utilitytools_v1 {
     requires javafx.media;
     requires javafx.graphics;
     requires java.desktop;
+    requires javafx.swing;
+    requires org.apache.pdfbox;
 
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.fontawesome6;
@@ -18,6 +20,7 @@ module com.sgr.utilitytools_v1 {
     opens com.sgr.utilitytools_v1.clock.timer to javafx.fxml;
     opens com.sgr.utilitytools_v1.phonescontacts to javafx.fxml;
     opens com.sgr.utilitytools_v1.passwordsafe to javafx.fxml;
+    opens com.sgr.utilitytools_v1.documents to javafx.fxml;
 
     exports com.sgr.utilitytools_v1.app;
 }

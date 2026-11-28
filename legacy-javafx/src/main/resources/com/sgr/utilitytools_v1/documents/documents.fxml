@@ -1,19 +1,112 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.text.*?>
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<StackPane  maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.documents.DocumentsController" >
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
-   <children>
-      <Label text="Documents View">
-         <font>
-            <Font size="34.0" />
-         </font>
-      </Label>
-   </children>
+    <VBox spacing="0.0">
+
+        <!-- Cabeçalho -->
+        <VBox spacing="12.0" styleClass="documents-header">
+            <padding>
+                <Insets top="18.0" right="20.0" bottom="12.0" left="20.0"/>
+            </padding>
+
+            <!-- Título + Contador + Botão -->
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <VBox spacing="2.0">
+                    <Label text="Documentos" styleClass="page-title"/>
+                    <Label fx:id="lblCount"
+                           text="0 documentos"
+                           styleClass="page-subtitle"/>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="btnAddDocument"
+                        text="+ Adicionar Documento"
+                        onAction="#handleAddDocument"
+                        styleClass="primary-button"/>
+            </HBox>
+
+            <!-- Pesquisa, Filtros e Ordenação -->
+            <HBox alignment="CENTER_LEFT"
+                  spacing="10.0"
+                  styleClass="filter-bar">
+
+                <TextField fx:id="txtSearch"
+                           promptText="Pesquisar documento por nome..."
+                           HBox.hgrow="ALWAYS"
+                           styleClass="search-input"/>
+
+                <ComboBox fx:id="cmbFormat" prefWidth="165.0"/>
+
+                <ComboBox fx:id="cmbDatePreset" prefWidth="175.0"/>
+
+                <DatePicker fx:id="dpStartDate"
+                            promptText="Data inicial"
+                            prefWidth="135.0"/>
+
+                <DatePicker fx:id="dpEndDate"
+                            promptText="Data final"
+                            prefWidth="135.0"/>
+
+                <ComboBox fx:id="cmbSort" prefWidth="195.0"/>
+
+                <Button fx:id="btnClearFilters"
+                        text="Limpar"
+                        onAction="#handleClearFilters"
+                        styleClass="secondary-button"/>
+            </HBox>
+        </VBox>
+
+        <!-- Área de documentos -->
+        <StackPane VBox.vgrow="ALWAYS">
+
+            <ScrollPane fx:id="scrollPane"
+                        fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        styleClass="documents-scroll">
+
+                <content>
+                    <FlowPane fx:id="cardsGrid"
+                              hgap="16.0"
+                              vgap="16.0"
+                              styleClass="documents-grid">
+
+                        <padding>
+                            <Insets top="8.0"
+                                    right="20.0"
+                                    bottom="24.0"
+                                    left="20.0"/>
+                        </padding>
+
+                    </FlowPane>
+                </content>
+            </ScrollPane>
+
+            <!-- Estado vazio -->
+            <VBox fx:id="emptyStateBox"
+                  alignment="CENTER"
+                  spacing="8.0"
+                  visible="false"
+                  managed="false"
+                  styleClass="empty-state">
+
+                <Label fx:id="lblEmptyTitle"
+                       text="Nenhum documento cadastrado"
+                       styleClass="empty-title"/>
+
+                <Label fx:id="lblEmptySubtitle"
+                       text=""
+                       styleClass="empty-subtitle"/>
+
+            </VBox>
+
+        </StackPane>
+
+    </VBox>
+
 </StackPane>
