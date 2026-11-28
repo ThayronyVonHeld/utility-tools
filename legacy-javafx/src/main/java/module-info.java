@@ -6,7 +6,6 @@ module com.sgr.utilitytools_v1 {
     requires javafx.graphics;
     requires java.desktop;
 
-    requires com.jfoenix;
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.fontawesome6;
     requires javafx.base;

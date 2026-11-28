@@ -32,7 +32,7 @@
          <children>
             <Pane layoutX="127.0" layoutY="28.0" opacity="0.8" prefHeight="306.0" prefWidth="353.0" styleClass="teste">
                <children>
-                  <GridPane alignment="CENTER" hgap="20" layoutX="58.0" layoutY="46.0" prefHeight="180.0" prefWidth="237.0" vgap="10">
+                  <GridPane fx:id="selectorGrid" alignment="CENTER" hgap="20" layoutX="58.0" layoutY="46.0" onScroll="#onScrollSelector" prefHeight="180.0" prefWidth="237.0" vgap="10">
                      <columnConstraints>
                         <ColumnConstraints percentWidth="33.33" />
                         <ColumnConstraints percentWidth="33.33" />

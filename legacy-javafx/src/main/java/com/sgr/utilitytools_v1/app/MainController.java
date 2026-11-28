@@ -1,8 +1,11 @@
 package com.sgr.utilitytools_v1.app;
 
+import com.sgr.utilitytools_v1.clock.alarm.Alarm;
+import com.sgr.utilitytools_v1.clock.alarm.AlarmService;
 import com.sgr.utilitytools_v1.clock.timer.TimerService;
 import com.sgr.utilitytools_v1.navigation.Navigator;
 import com.sgr.utilitytools_v1.navigation.View;
+import com.sgr.utilitytools_v1.util.AlarmSound;
 import com.sgr.utilitytools_v1.util.AppConfig;
 import com.sgr.utilitytools_v1.util.Dialogs;
 import javafx.animation.KeyFrame;
@@ -12,7 +15,10 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -34,6 +40,10 @@ public class MainController implements Initializable {
     @FXML private Button btnSeta;
     @FXML private StackPane mainPane;
 
+    private static final int SNOOZE_MINUTES = 5;
+
+    private final AlarmSound sound = new AlarmSound();
+
     private boolean menuOpen = true;
 
     private static final double EXPANDED_WIDTH = 220;
@@ -53,23 +63,55 @@ public class MainController implements Initializable {
             }
         }
 
-        // Aviso global de fim do temporizador: funciona mesmo que o usuário esteja em outra tela.
+        // Avisos globais: funcionam mesmo que o usuário esteja em outra tela.
         TimerService.getInstance().finishedProperty().addListener((obs, wasFinished, isFinished) -> {
             if (isFinished) {
-                notifyTimerFinished();
+                showRinging("Temporizador", "O tempo acabou!", null);
             }
         });
+
+        AlarmService.getInstance().addAlarmListener(alarm -> showRinging(
+                alarm.displayName(),
+                String.format("Alarme das %02d:%02d", alarm.getTime().getHour(), alarm.getTime().getMinute()),
+                alarm));
     }
 
-    private void notifyTimerFinished() {
+    /**
+     * Toca o som e mostra o aviso até o usuário dispensar.
+     * Se {@code snoozeable} não for nulo, oferece o botão de soneca.
+     */
+    private void showRinging(String title, String message, Alarm snoozeable) {
         Platform.runLater(() -> {
+            sound.acquire();
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle(title);
+            alert.setHeaderText(title);
+            alert.setContentText(message);
+
+            // CANCEL_CLOSE permite fechar pelo "X" da janela.
+            ButtonType dismiss = new ButtonType("Dispensar", ButtonBar.ButtonData.CANCEL_CLOSE);
+            ButtonType snooze = new ButtonType("Soneca (" + SNOOZE_MINUTES + " min)", ButtonBar.ButtonData.LEFT);
+            if (snoozeable != null) {
+                alert.getButtonTypes().setAll(snooze, dismiss);
+            } else {
+                alert.getButtonTypes().setAll(dismiss);
+            }
+
+            alert.setOnHidden(e -> sound.release());
+            alert.resultProperty().addListener((obs, oldResult, result) -> {
+                if (snoozeable != null && result == snooze) {
+                    AlarmService.getInstance().snooze(snoozeable, SNOOZE_MINUTES);
+                }
+            });
+            alert.show();
+
             try {
-                java.awt.Toolkit.getDefaultToolkit().beep();
-            } catch (Exception e) {
-                LOG.log(System.Logger.Level.WARNING, "Não foi possível emitir o som de alerta", e);
+                ((Stage) alert.getDialogPane().getScene().getWindow()).setAlwaysOnTop(true);
+            } catch (RuntimeException e) {
+                LOG.log(System.Logger.Level.WARNING, "Não foi possível manter o aviso em primeiro plano", e);
             }
         });
-        Dialogs.info("Temporizador", "O tempo acabou!");
     }
 
     @FXML private void menu() {
