@@ -2,160 +2,53 @@ package com.sgr.utilitytools_v1.documents;
 
 import java.text.Normalizer;
 import java.time.LocalDate;
-import java.util.Comparator;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
+/** Regra de pesquisa, filtro e ordenação dos documentos (sem JavaFX, fácil de testar). */
 public final class DocumentFilter {
 
-    public enum DatePreset {
-        ALL("Todas as datas"),
-        TODAY("Hoje"),
-        LAST_7_DAYS("Últimos 7 dias"),
-        LAST_30_DAYS("Últimos 30 dias"),
-        THIS_MONTH("Este mês"),
-        CUSTOM("Período personalizado");
+    private DocumentFilter() {}
 
-        private final String label;
+    static String normalize(String s) {
+        if (s == null) return "";
+        return Normalizer.normalize(s, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .trim();
+    }
 
-        DatePreset(String label) {
-            this.label = label;
+    public static List<Documents> apply(List<Documents> all, DocumentQuery query) {
+        return apply(all, query, ZoneId.systemDefault());
+    }
+
+    public static List<Documents> apply(List<Documents> all, DocumentQuery query, ZoneId zone) {
+        String text = normalize(query.text());
+        LocalDate from = query.from();
+        LocalDate to = query.to();
+        if (from != null && to != null && from.isAfter(to)) { // usuário inverteu as datas: ajuda em vez de esvaziar a lista
+            LocalDate tmp = from;
+            from = to;
+            to = tmp;
+        }
+        final LocalDate fromDate = from;
+        final LocalDate toDate = to;
+
+        List<Documents> result = new ArrayList<>();
+        for (Documents d : all) {
+            if (!text.isEmpty() && !normalize(d.getOriginalName()).contains(text)) continue;
+            if (query.format() != null && d.getFormat() != query.format()) continue;
+            LocalDate inserted = d.getInsertedAt().atZone(zone).toLocalDate();
+            if (fromDate != null && inserted.isBefore(fromDate)) continue;
+            if (toDate != null && inserted.isAfter(toDate)) continue;
+            result.add(d);
         }
 
-        @Override
-        public String toString() {
-            return label;
-        }
-    }
-
-    public enum SortOption {
-        DATE_DESC("Data (mais recentes)"),
-        DATE_ASC("Data (mais antigos)"),
-        NAME_ASC("Nome (A → Z)"),
-        NAME_DESC("Nome (Z → A)"),
-        SIZE_DESC("Tamanho (maior → menor)"),
-        SIZE_ASC("Tamanho (menor → maior)");
-
-        private final String label;
-
-        SortOption(String label) {
-            this.label = label;
-        }
-
-        @Override
-        public String toString() {
-            return label;
-        }
-    }
-
-    private DocumentFilter() {
-    }
-
-    public static List<Documents> filterAndSort(
-            List<Documents> source,
-            String searchQuery,
-            DocumentType formatFilter,
-            DatePreset datePreset,
-            LocalDate customStartDate,
-            LocalDate customEndDate,
-            SortOption sortOption
-    ) {
-        return filterAndSort(
-                source,
-                searchQuery,
-                formatFilter,
-                datePreset,
-                customStartDate,
-                customEndDate,
-                sortOption,
-                LocalDate.now()
-        );
-    }
-
-    static List<Documents> filterAndSort(
-            List<Documents> source,
-            String searchQuery,
-            DocumentType formatFilter,
-            DatePreset datePreset,
-            LocalDate customStartDate,
-            LocalDate customEndDate,
-            SortOption sortOption,
-            LocalDate referenceDate
-    ) {
-        Objects.requireNonNull(source, "source não pode ser nulo");
-
-        String normalizedQuery = normalizeText(searchQuery);
-        DatePreset effectivePreset = datePreset != null ? datePreset : DatePreset.ALL;
-        SortOption effectiveSort = sortOption != null ? sortOption : SortOption.DATE_DESC;
-
-        return source.stream()
-                .filter(doc -> matchesName(doc, normalizedQuery))
-                .filter(doc -> formatFilter == null || doc.getExtensao() == formatFilter)
-                .filter(doc -> matchesDate(doc, effectivePreset, customStartDate, customEndDate, referenceDate))
-                .sorted(comparatorFor(effectiveSort))
-                .toList();
-    }
-
-    private static boolean matchesName(Documents doc, String normalizedQuery) {
-        if (normalizedQuery.isEmpty()) {
-            return true;
-        }
-        String normalizedName = normalizeText(doc.getNomeOriginal());
-        return normalizedName.contains(normalizedQuery);
-    }
-
-    private static boolean matchesDate(
-            Documents doc,
-            DatePreset preset,
-            LocalDate customStart,
-            LocalDate customEnd,
-            LocalDate today
-    ) {
-        if (doc.getDataInsercao() == null || preset == DatePreset.ALL) {
-            return true;
-        }
-        LocalDate insertedDate = doc.getDataInsercao().toLocalDate();
-
-        return switch (preset) {
-            case ALL -> true;
-            case TODAY -> insertedDate.isEqual(today);
-            case LAST_7_DAYS -> !insertedDate.isBefore(today.minusDays(6)) && !insertedDate.isAfter(today);
-            case LAST_30_DAYS -> !insertedDate.isBefore(today.minusDays(29)) && !insertedDate.isAfter(today);
-            case THIS_MONTH -> insertedDate.getYear() == today.getYear()
-                    && insertedDate.getMonth() == today.getMonth();
-            case CUSTOM -> {
-                boolean afterStart = customStart == null || !insertedDate.isBefore(customStart);
-                boolean beforeEnd = customEnd == null || !insertedDate.isAfter(customEnd);
-                yield afterStart && beforeEnd;
-            }
-        };
-    }
-
-    private static Comparator<Documents> comparatorFor(SortOption option) {
-        Comparator<Documents> byNameAsc = Comparator.comparing(
-                doc -> normalizeText(doc.getNomeOriginal())
-        );
-
-        return switch (option) {
-            case DATE_DESC -> Comparator.comparing(Documents::getDataInsercao).reversed()
-                    .thenComparing(byNameAsc);
-            case DATE_ASC -> Comparator.comparing(Documents::getDataInsercao)
-                    .thenComparing(byNameAsc);
-            case NAME_ASC -> byNameAsc;
-            case NAME_DESC -> byNameAsc.reversed();
-            case SIZE_DESC -> Comparator.comparingLong(Documents::getTamanho).reversed()
-                    .thenComparing(byNameAsc);
-            case SIZE_ASC -> Comparator.comparingLong(Documents::getTamanho)
-                    .thenComparing(byNameAsc);
-        };
-    }
-
-    static String normalizeText(String input) {
-        if (input == null || input.isBlank()) {
-            return "";
-        }
-        String decomposed = Normalizer.normalize(input.trim(), Normalizer.Form.NFD);
-        return decomposed.replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        DocumentSort sort = query.sortBy() != null ? query.sortBy() : DocumentSort.DATE;
+        result.sort(query.ascending() ? sort.comparator() : sort.comparator().reversed());
+        return Collections.unmodifiableList(result);
     }
 }

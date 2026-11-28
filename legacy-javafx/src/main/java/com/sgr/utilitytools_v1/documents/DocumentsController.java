@@ -1,286 +1,364 @@
 package com.sgr.utilitytools_v1.documents;
 
+import com.sgr.utilitytools_v1.util.Dialogs;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.ComboBox;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
+import javafx.util.StringConverter;
 
+import java.awt.Desktop;
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
+import java.util.Map;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-public class DocumentsController {
+/** Tela "Documentos": biblioteca em grelha de cards com pesquisa, filtros e ordenação. */
+public class DocumentsController implements Initializable {
 
-    private static final String ALL_FORMATS_OPTION = "Todos os formatos";
+    private static final System.Logger LOG = System.getLogger(DocumentsController.class.getName());
 
-    @FXML
-    private Label lblCount;
+    private static final String ALL_FORMATS = "Todos";
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    @FXML
-    private Button btnAddDocument;
+    private static final double CARD_WIDTH = 190;
+    private static final double PREVIEW_WIDTH = 170;
+    private static final double PREVIEW_HEIGHT = 210;
 
-    @FXML
-    private TextField txtSearch;
+    /** Uma thread só: copiar arquivos e gerar miniaturas não bloqueia a tela nem disputa disco entre si. */
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "documents-worker");
+        t.setDaemon(true);
+        return t;
+    });
 
-    @FXML
-    private ComboBox<String> cmbFormat;
+    // Lembra a pasta do último "Adicionar" enquanto o app estiver aberto.
+    private static File lastDirectory;
 
-    @FXML
-    private ComboBox<DocumentFilter.DatePreset> cmbDatePreset;
+    @FXML private TextField searchField;
+    @FXML private ChoiceBox<String> formatChoice;
+    @FXML private DatePicker fromDate;
+    @FXML private DatePicker toDate;
+    @FXML private ChoiceBox<DocumentSort> sortChoice;
+    @FXML private Button directionButton;
+    @FXML private Label countLabel;
+    @FXML private Label emptyLabel;
+    @FXML private ScrollPane scroll;
+    @FXML private FlowPane grid;
 
-    @FXML
-    private DatePicker dpStartDate;
+    private final DocumentsService service = DocumentsService.getInstance();
+    private final DocumentPreviewService previews = new DocumentPreviewService(service.getStorage());
 
-    @FXML
-    private DatePicker dpEndDate;
+    private List<Documents> all = new ArrayList<>();
+    private boolean ascending = false; // padrão: mais recentes primeiro
 
-    @FXML
-    private ComboBox<DocumentFilter.SortOption> cmbSort;
+    // Miniaturas já carregadas nesta sessão da tela, e documentos que sabemos não ter miniatura.
+    private final Map<String, Image> thumbnailCache = new HashMap<>();
+    private final Set<String> withoutThumbnail = new HashSet<>();
 
-    @FXML
-    private Button btnClearFilters;
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        formatChoice.getItems().add(ALL_FORMATS);
+        for (DocumentFormat f : DocumentFormat.values()) {
+            formatChoice.getItems().add(f.label());
+        }
+        formatChoice.getSelectionModel().selectFirst();
 
-    @FXML
-    private ScrollPane scrollPane;
-
-    @FXML
-    private FlowPane cardsGrid;
-
-    @FXML
-    private VBox emptyStateBox;
-
-    @FXML
-    private Label lblEmptyTitle;
-
-    @FXML
-    private Label lblEmptySubtitle;
-
-    private final DocumentsService documentsService;
-
-    public DocumentsController() {
-        this(new DocumentsService());
-    }
-
-    public DocumentsController(DocumentsService documentsService) {
-        this.documentsService = documentsService;
-    }
-
-    @FXML
-    public void initialize() {
-        setupFilterControls();
-        refreshDocuments();
-    }
-
-    private void setupFilterControls() {
-        cmbFormat.getItems().setAll(
-                ALL_FORMATS_OPTION,
-                DocumentType.PDF.getLabel(),
-                DocumentType.DOCX.getLabel(),
-                DocumentType.PPTX.getLabel(),
-                DocumentType.TXT.getLabel()
-        );
-        cmbFormat.getSelectionModel().selectFirst();
-
-        cmbDatePreset.getItems().setAll(DocumentFilter.DatePreset.values());
-        cmbDatePreset.getSelectionModel().select(DocumentFilter.DatePreset.ALL);
-
-        cmbSort.getItems().setAll(DocumentFilter.SortOption.values());
-        cmbSort.getSelectionModel().select(DocumentFilter.SortOption.DATE_DESC);
-
-        toggleCustomDatePickers(false);
-
-        txtSearch.textProperty().addListener((obs, oldVal, newVal) -> refreshDocuments());
-        cmbFormat.valueProperty().addListener((obs, oldVal, newVal) -> refreshDocuments());
-        cmbSort.valueProperty().addListener((obs, oldVal, newVal) -> refreshDocuments());
-
-        cmbDatePreset.valueProperty().addListener((obs, oldVal, newVal) -> {
-            boolean isCustom = newVal == DocumentFilter.DatePreset.CUSTOM;
-            toggleCustomDatePickers(isCustom);
-            refreshDocuments();
+        sortChoice.setConverter(new StringConverter<>() {
+            @Override public String toString(DocumentSort s) { return s == null ? "" : s.label(); }
+            @Override public DocumentSort fromString(String s) { return null; }
         });
+        sortChoice.getItems().addAll(DocumentSort.values());
+        sortChoice.getSelectionModel().select(DocumentSort.DATE);
 
-        dpStartDate.valueProperty().addListener((obs, oldVal, newVal) -> refreshDocuments());
-        dpEndDate.valueProperty().addListener((obs, oldVal, newVal) -> refreshDocuments());
+        searchField.textProperty().addListener((obs, o, n) -> refresh());
+        formatChoice.valueProperty().addListener((obs, o, n) -> refresh());
+        fromDate.valueProperty().addListener((obs, o, n) -> refresh());
+        toDate.valueProperty().addListener((obs, o, n) -> refresh());
+        sortChoice.valueProperty().addListener((obs, o, n) -> refresh());
+
+        reload();
     }
 
-    private void toggleCustomDatePickers(boolean visible) {
-        dpStartDate.setVisible(visible);
-        dpStartDate.setManaged(visible);
-        dpEndDate.setVisible(visible);
-        dpEndDate.setManaged(visible);
+    // ---------- ações ----------
+
+    @FXML
+    public void addDocuments() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Adicionar documentos");
+        if (lastDirectory != null && lastDirectory.isDirectory()) {
+            chooser.setInitialDirectory(lastDirectory);
+        }
+        chooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Documentos (PDF, DOCX, PPTX, TXT)",
+                        "*.pdf", "*.docx", "*.pptx", "*.txt", "*.PDF", "*.DOCX", "*.PPTX", "*.TXT"),
+                new FileChooser.ExtensionFilter("PDF", "*.pdf", "*.PDF"),
+                new FileChooser.ExtensionFilter("Word (DOCX)", "*.docx", "*.DOCX"),
+                new FileChooser.ExtensionFilter("PowerPoint (PPTX)", "*.pptx", "*.PPTX"),
+                new FileChooser.ExtensionFilter("Texto (TXT)", "*.txt", "*.TXT"));
+
+        Window window = grid.getScene() != null ? grid.getScene().getWindow() : null;
+        List<File> chosen = chooser.showOpenMultipleDialog(window);
+        if (chosen == null || chosen.isEmpty()) return;
+
+        lastDirectory = chosen.get(0).getParentFile();
+        List<Path> paths = chosen.stream().map(File::toPath).toList();
+
+        WORKER.submit(() -> {
+            List<String> failures = new ArrayList<>();
+            int added = 0;
+            for (Path p : paths) {
+                try {
+                    service.add(p);
+                    added++;
+                } catch (IllegalArgumentException | IOException e) {
+                    LOG.log(System.Logger.Level.WARNING, "Falha ao adicionar " + p, e);
+                    failures.add(p.getFileName() + ": " + e.getMessage());
+                }
+            }
+            final int addedCount = added;
+            Platform.runLater(() -> {
+                if (addedCount > 0) reload();
+                if (!failures.isEmpty()) {
+                    Dialogs.error("Alguns arquivos não foram adicionados", String.join("\n", failures));
+                }
+            });
+        });
     }
 
     @FXML
-    private void handleAddDocument() {
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Selecionar documentos");
-        fileChooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Documentos suportados (PDF, DOCX, PPTX, TXT)", DocumentType.allGlobPatterns()),
-                new FileChooser.ExtensionFilter("PDF (*.pdf)", "*.pdf"),
-                new FileChooser.ExtensionFilter("Word (*.docx)", "*.docx"),
-                new FileChooser.ExtensionFilter("PowerPoint (*.pptx)", "*.pptx"),
-                new FileChooser.ExtensionFilter("Texto (*.txt)", "*.txt")
-        );
+    public void clearFilters() {
+        searchField.clear();
+        formatChoice.getSelectionModel().selectFirst();
+        fromDate.setValue(null);
+        toDate.setValue(null);
+        sortChoice.getSelectionModel().select(DocumentSort.DATE);
+        ascending = false;
+        updateDirectionButton();
+        refresh();
+    }
 
-        Window owner = btnAddDocument.getScene() != null ? btnAddDocument.getScene().getWindow() : null;
-        List<File> selectedFiles = fileChooser.showOpenMultipleDialog(owner);
-        if (selectedFiles == null || selectedFiles.isEmpty()) {
+    @FXML
+    public void toggleDirection() {
+        ascending = !ascending;
+        updateDirectionButton();
+        refresh();
+    }
+
+    private void updateDirectionButton() {
+        directionButton.setText(ascending ? "↑" : "↓");
+    }
+
+    private void open(Documents doc) {
+        Path file = service.fileOf(doc);
+        if (!Files.isRegularFile(file)) {
+            Dialogs.error("Arquivo não encontrado",
+                    "A cópia de \"" + doc.getOriginalName() + "\" não existe mais na pasta da aplicação. "
+                            + "Remova este documento e cadastre-o novamente.");
             return;
         }
-
-        List<String> errors = new ArrayList<>();
-        for (File file : selectedFiles) {
+        if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+            Dialogs.error("Não foi possível abrir", "Este sistema não permite abrir arquivos pelo programa padrão.");
+            return;
+        }
+        // Desktop.open pode demorar (ex.: Linux/GTK); fora da thread da interface.
+        WORKER.submit(() -> {
             try {
-                documentsService.importDocument(file.toPath());
-            } catch (Exception ex) {
-                errors.add(file.getName() + ": " + ex.getMessage());
+                Desktop.getDesktop().open(file.toFile());
+            } catch (IOException | RuntimeException e) {
+                LOG.log(System.Logger.Level.WARNING, "Falha ao abrir " + file, e);
+                Dialogs.error("Não foi possível abrir",
+                        "Nenhum programa padrão conseguiu abrir \"" + doc.getOriginalName() + "\".");
             }
-        }
-
-        refreshDocuments();
-
-        if (!errors.isEmpty()) {
-            showAlert(
-                    Alert.AlertType.WARNING,
-                    "Alguns arquivos não puderam ser importados",
-                    String.join("\n", errors)
-            );
-        }
+        });
     }
 
-    @FXML
-    private void handleClearFilters() {
-        txtSearch.clear();
-        cmbFormat.getSelectionModel().selectFirst();
-        cmbDatePreset.getSelectionModel().select(DocumentFilter.DatePreset.ALL);
-        dpStartDate.setValue(null);
-        dpEndDate.setValue(null);
-        cmbSort.getSelectionModel().select(DocumentFilter.SortOption.DATE_DESC);
-        refreshDocuments();
+    private void confirmRemove(Documents doc) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "Remover \"" + doc.getOriginalName() + "\" da biblioteca?\nA cópia guardada pela aplicação será apagada "
+                        + "(o arquivo original não é afetado).",
+                ButtonType.OK, ButtonType.CANCEL);
+        alert.setTitle("Remover documento");
+        alert.setHeaderText("Remover documento");
+        alert.showAndWait().filter(b -> b == ButtonType.OK).ifPresent(b -> {
+            try {
+                service.remove(doc);
+                thumbnailCache.remove(doc.getId());
+                withoutThumbnail.remove(doc.getId());
+                reload();
+            } catch (IOException e) {
+                LOG.log(System.Logger.Level.ERROR, "Falha ao remover " + doc.getOriginalName(), e);
+                Dialogs.error("Não foi possível remover", e.getMessage());
+            }
+        });
     }
 
-    public void refreshDocuments() {
+    // ---------- lista / grelha ----------
+
+    private void reload() {
         try {
-            DocumentType selectedFormat = parseSelectedFormat();
-            List<Documents> filtered = documentsService.queryDocuments(
-                    txtSearch.getText(),
-                    selectedFormat,
-                    cmbDatePreset.getValue(),
-                    dpStartDate.getValue(),
-                    dpEndDate.getValue(),
-                    cmbSort.getValue()
-            );
+            all = new ArrayList<>(service.list());
+        } catch (IOException e) {
+            LOG.log(System.Logger.Level.ERROR, "Falha ao ler documentos", e);
+            Dialogs.error("Erro ao carregar documentos", "Não foi possível ler a biblioteca de documentos.");
+            all = new ArrayList<>();
+        }
+        refresh();
+    }
 
-            int total = documentsService.listAll().size();
-            updateCounterLabel(filtered.size(), total);
-            renderCards(filtered, total == 0);
-        } catch (IOException ex) {
-            showAlert(Alert.AlertType.ERROR, "Erro ao carregar documentos", ex.getMessage());
+    private void refresh() {
+        String selected = formatChoice.getValue();
+        DocumentFormat format = selected == null || ALL_FORMATS.equals(selected)
+                ? null : DocumentFormat.fromLabel(selected).orElse(null);
+
+        DocumentQuery query = new DocumentQuery(searchField.getText(), format,
+                fromDate.getValue(), toDate.getValue(), sortChoice.getValue(), ascending);
+        List<Documents> shown = DocumentFilter.apply(all, query, ZoneId.systemDefault());
+
+        grid.getChildren().clear();
+        for (Documents d : shown) {
+            grid.getChildren().add(buildCard(d));
+        }
+
+        countLabel.setText(shown.size() == all.size()
+                ? all.size() + (all.size() == 1 ? " documento" : " documentos")
+                : shown.size() + " de " + all.size() + " documentos");
+
+        boolean empty = shown.isEmpty();
+        emptyLabel.setVisible(empty);
+        emptyLabel.setManaged(empty);
+        scroll.setVisible(!empty);
+        if (empty) {
+            emptyLabel.setText(all.isEmpty()
+                    ? "Nenhum documento cadastrado.\nClique em \"+ Adicionar\" para começar."
+                    : "Nenhum documento encontrado com esses filtros.");
         }
     }
 
-    private void renderCards(List<Documents> documents, boolean libraryIsEmpty) {
-        cardsGrid.getChildren().clear();
+    private VBox buildCard(Documents doc) {
+        StackPane preview = new StackPane();
+        preview.getStyleClass().add("doc-preview");
+        preview.setMinSize(PREVIEW_WIDTH, PREVIEW_HEIGHT);
+        preview.setPrefSize(PREVIEW_WIDTH, PREVIEW_HEIGHT);
+        preview.setMaxSize(PREVIEW_WIDTH, PREVIEW_HEIGHT);
+        loadPreview(doc, preview);
 
-        if (documents.isEmpty()) {
-            scrollPane.setVisible(false);
-            scrollPane.setManaged(false);
-            emptyStateBox.setVisible(true);
-            emptyStateBox.setManaged(true);
+        Label name = new Label(doc.getDisplayName());
+        name.getStyleClass().add("doc-name");
+        name.setMaxWidth(CARD_WIDTH - 20);
+        name.setWrapText(true);
+        name.setMinHeight(Region.USE_PREF_SIZE);
 
-            if (libraryIsEmpty) {
-                lblEmptyTitle.setText("Nenhum documento cadastrado");
-                lblEmptySubtitle.setText("Clique em \"+ Adicionar Documento\" para importar arquivos PDF, DOCX, PPTX ou TXT.");
-            } else {
-                lblEmptyTitle.setText("Nenhum documento encontrado");
-                lblEmptySubtitle.setText("Ajuste os filtros de pesquisa, formato ou data para visualizar os documentos.");
-            }
+        String formatLabel = doc.getFormat() != null ? doc.getFormat().label() : doc.getExtension().toUpperCase();
+        Label badge = new Label(formatLabel);
+        badge.getStyleClass().addAll("doc-badge", "badge-" + doc.getExtension());
+
+        Label size = new Label(FileSize.format(doc.getSizeBytes()));
+        size.getStyleClass().add("doc-meta");
+        HBox typeAndSize = new HBox(8, badge, size);
+        typeAndSize.setAlignment(Pos.CENTER_LEFT);
+
+        Label date = new Label(DATE_FORMAT.format(doc.getInsertedAt().atZone(ZoneId.systemDefault())));
+        date.getStyleClass().add("doc-meta");
+
+        Button remove = new Button("Remover");
+        remove.getStyleClass().add("remove-button");
+        remove.setOnAction(e -> confirmRemove(doc));
+        // O clique no botão não pode "vazar" para o card e abrir o arquivo.
+        remove.setOnMouseClicked(MouseEvent::consume);
+
+        HBox footer = new HBox(date, new Region(), remove);
+        HBox.setHgrow(footer.getChildren().get(1), Priority.ALWAYS);
+        footer.setAlignment(Pos.CENTER_LEFT);
+
+        VBox card = new VBox(6, preview, name, typeAndSize, footer);
+        card.getStyleClass().add("doc-card");
+        card.setPrefWidth(CARD_WIDTH);
+        card.setMinWidth(CARD_WIDTH);
+        card.setMaxWidth(CARD_WIDTH);
+        card.setPadding(new Insets(10));
+        card.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.PRIMARY) open(doc);
+        });
+        return card;
+    }
+
+    // ---------- miniaturas ----------
+
+    private void loadPreview(Documents doc, StackPane holder) {
+        Image cached = thumbnailCache.get(doc.getId());
+        if (cached != null) {
+            showImage(holder, cached);
             return;
         }
+        showPlaceholder(holder, doc);
+        if (withoutThumbnail.contains(doc.getId())) return;
 
-        emptyStateBox.setVisible(false);
-        emptyStateBox.setManaged(false);
-        scrollPane.setVisible(true);
-        scrollPane.setManaged(true);
-
-        for (Documents doc : documents) {
-            DocumentCard card = new DocumentCard(
-                    doc,
-                    documentsService,
-                    this::openDocument,
-                    this::confirmAndDeleteDocument
-            );
-            cardsGrid.getChildren().add(card);
-        }
-    }
-
-    private void openDocument(Documents doc) {
-        CompletableFuture.runAsync(() -> {
-            try {
-                documentsService.openWithSystemDefault(doc);
-            } catch (IOException ex) {
-                Platform.runLater(() -> showAlert(
-                        Alert.AlertType.ERROR,
-                        "Não foi possível abrir o documento",
-                        "Falha ao abrir \"" + doc.getNomeOriginal() + "\":\n" + ex.getMessage()
-                ));
-            }
+        WORKER.submit(() -> {
+            Image image = previews.thumbnailFor(doc)
+                    .map(p -> new Image(p.toUri().toString(), PREVIEW_WIDTH * 2, PREVIEW_HEIGHT * 2, true, true, false))
+                    .filter(img -> !img.isError())
+                    .orElse(null);
+            Platform.runLater(() -> {
+                if (image == null) {
+                    withoutThumbnail.add(doc.getId());
+                } else {
+                    thumbnailCache.put(doc.getId(), image);
+                    showImage(holder, image); // se o card já foi descartado por um filtro, é inofensivo
+                }
+            });
         });
     }
 
-    private void confirmAndDeleteDocument(Documents doc) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Remover documento");
-        confirm.setHeaderText("Remover \"" + doc.getNomeOriginal() + "\"?");
-        confirm.setContentText("O arquivo copiado pela aplicação e seus metadados serão excluídos permanentemente.");
-
-        Optional<ButtonType> result = confirm.showAndWait();
-        if (result.isPresent() && result.get() == ButtonType.OK) {
-            try {
-                documentsService.removeDocument(doc);
-                refreshDocuments();
-            } catch (IOException ex) {
-                showAlert(Alert.AlertType.ERROR, "Erro ao remover documento", ex.getMessage());
-            }
-        }
+    private static void showImage(StackPane holder, Image image) {
+        ImageView view = new ImageView(image);
+        view.setFitWidth(PREVIEW_WIDTH);
+        view.setFitHeight(PREVIEW_HEIGHT);
+        view.setPreserveRatio(true);
+        view.setSmooth(true);
+        holder.getChildren().setAll(view);
     }
 
-    private DocumentType parseSelectedFormat() {
-        String selected = cmbFormat.getValue();
-        if (selected == null || ALL_FORMATS_OPTION.equals(selected)) {
-            return null;
-        }
-        return DocumentType.fromExtension(selected).orElse(null);
-    }
-
-    private void updateCounterLabel(int shown, int total) {
-        if (total == 0) {
-            lblCount.setText("0 documentos");
-        } else if (shown == total) {
-            lblCount.setText(total + (total == 1 ? " documento" : " documentos"));
-        } else {
-            lblCount.setText("Exibindo " + shown + " de " + total + " documentos");
-        }
-    }
-
-    private void showAlert(Alert.AlertType type, String header, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle("Documentos");
-        alert.setHeaderText(header);
-        alert.setContentText(content);
-        alert.showAndWait();
+    /** Ícone representativo (cor + extensão) enquanto a miniatura não existe, ou quando não é possível gerá-la. */
+    private static void showPlaceholder(StackPane holder, Documents doc) {
+        Label ext = new Label(doc.getExtension().toUpperCase());
+        ext.getStyleClass().add("placeholder-ext");
+        StackPane box = new StackPane(ext);
+        box.getStyleClass().add("placeholder-" + doc.getExtension());
+        box.setMaxSize(PREVIEW_WIDTH * 0.6, PREVIEW_HEIGHT * 0.5);
+        holder.getChildren().setAll(box);
     }
 }

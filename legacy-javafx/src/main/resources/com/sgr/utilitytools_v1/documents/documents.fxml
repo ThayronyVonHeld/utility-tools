@@ -4,106 +4,105 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane  maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.documents.DocumentsController" >
+<StackPane prefHeight="500.0"
+           prefWidth="750.0"
+           xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.sgr.utilitytools_v1.documents.DocumentsController"
+           stylesheets="@documents.css"
+           styleClass="root">
 
     <VBox spacing="0.0">
 
-        <!-- Cabeçalho -->
-        <VBox spacing="12.0" styleClass="documents-header">
+        <!-- Cabeçalho: título, cadastro, pesquisa, filtros e ordenação -->
+        <VBox spacing="12" styleClass="header">
+
             <padding>
-                <Insets top="18.0" right="20.0" bottom="12.0" left="20.0"/>
+                <Insets top="20" right="20" bottom="15" left="20"/>
             </padding>
 
-            <!-- Título + Contador + Botão -->
-            <HBox alignment="CENTER_LEFT" spacing="12.0">
-                <VBox spacing="2.0">
-                    <Label text="Documentos" styleClass="page-title"/>
-                    <Label fx:id="lblCount"
-                           text="0 documentos"
-                           styleClass="page-subtitle"/>
-                </VBox>
-
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="📄 Documentos" styleClass="title"/>
                 <Region HBox.hgrow="ALWAYS"/>
-
-                <Button fx:id="btnAddDocument"
-                        text="+ Adicionar Documento"
-                        onAction="#handleAddDocument"
+                <Button text="+ Adicionar"
+                        onAction="#addDocuments"
                         styleClass="primary-button"/>
             </HBox>
 
-            <!-- Pesquisa, Filtros e Ordenação -->
-            <HBox alignment="CENTER_LEFT"
-                  spacing="10.0"
-                  styleClass="filter-bar">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="searchField"
+                           promptText="🔍 Pesquisar por nome..."
+                           prefHeight="35"
+                           HBox.hgrow="ALWAYS"/>
 
-                <TextField fx:id="txtSearch"
-                           promptText="Pesquisar documento por nome..."
-                           HBox.hgrow="ALWAYS"
-                           styleClass="search-input"/>
+                <Label text="Formato"/>
 
-                <ComboBox fx:id="cmbFormat" prefWidth="165.0"/>
-
-                <ComboBox fx:id="cmbDatePreset" prefWidth="175.0"/>
-
-                <DatePicker fx:id="dpStartDate"
-                            promptText="Data inicial"
-                            prefWidth="135.0"/>
-
-                <DatePicker fx:id="dpEndDate"
-                            promptText="Data final"
-                            prefWidth="135.0"/>
-
-                <ComboBox fx:id="cmbSort" prefWidth="195.0"/>
-
-                <Button fx:id="btnClearFilters"
-                        text="Limpar"
-                        onAction="#handleClearFilters"
-                        styleClass="secondary-button"/>
+                <ChoiceBox fx:id="formatChoice"
+                           prefWidth="100"
+                           prefHeight="35"/>
             </HBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Inserido de"/>
+
+                <DatePicker fx:id="fromDate" prefWidth="140"/>
+
+                <Label text="até"/>
+
+                <DatePicker fx:id="toDate" prefWidth="140"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="Ordenar por"/>
+
+                <ChoiceBox fx:id="sortChoice"
+                           prefWidth="110"
+                           prefHeight="35"/>
+
+                <Button fx:id="directionButton"
+                        text="↓"
+                        onAction="#toggleDirection"
+                        prefWidth="45"/>
+
+                <Button text="Limpar filtros"
+                        onAction="#clearFilters"/>
+            </HBox>
+
+            <Label fx:id="countLabel" styleClass="muted"/>
+
         </VBox>
 
-        <!-- Área de documentos -->
+        <!-- Grelha de cards -->
         <StackPane VBox.vgrow="ALWAYS">
 
-            <ScrollPane fx:id="scrollPane"
+            <ScrollPane fx:id="scroll"
                         fitToWidth="true"
                         hbarPolicy="NEVER"
-                        styleClass="documents-scroll">
+                        styleClass="cards-scroll">
 
                 <content>
-                    <FlowPane fx:id="cardsGrid"
-                              hgap="16.0"
-                              vgap="16.0"
-                              styleClass="documents-grid">
+                    <FlowPane fx:id="grid"
+                              hgap="16"
+                              vgap="16"
+                              styleClass="cards-grid">
 
                         <padding>
-                            <Insets top="8.0"
-                                    right="20.0"
-                                    bottom="24.0"
-                                    left="20.0"/>
+                            <Insets top="15"
+                                    right="20"
+                                    bottom="20"
+                                    left="20"/>
                         </padding>
 
                     </FlowPane>
                 </content>
+
             </ScrollPane>
 
             <!-- Estado vazio -->
-            <VBox fx:id="emptyStateBox"
-                  alignment="CENTER"
-                  spacing="8.0"
-                  visible="false"
-                  managed="false"
-                  styleClass="empty-state">
-
-                <Label fx:id="lblEmptyTitle"
-                       text="Nenhum documento cadastrado"
-                       styleClass="empty-title"/>
-
-                <Label fx:id="lblEmptySubtitle"
-                       text=""
-                       styleClass="empty-subtitle"/>
-
-            </VBox>
+            <Label fx:id="emptyLabel"
+                   styleClass="empty-label"
+                   visible="false"
+                   managed="false"/>
 
         </StackPane>
 

@@ -1,157 +1,97 @@
 package com.sgr.utilitytools_v1.documents;
 
-import java.awt.Desktop;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
+/**
+ * Regras da biblioteca de documentos: cadastrar (copiando o arquivo para a pasta da aplicação),
+ * listar, remover e localizar o arquivo guardado.
+ * Os metadados passam por um {@link DocumentRepository}, então trocar o armazenamento local pelo MongoDB
+ * é só instanciar outro repositório.
+ */
 public class DocumentsService {
 
+    private static final System.Logger LOG = System.getLogger(DocumentsService.class.getName());
+
+    private static DocumentsService instance;
+
     private final DocumentRepository repository;
-    private final Path filesDirectory;
-    private final DocumentPreviewService previewService;
+    private final DocumentStorage storage;
 
-    public DocumentsService() {
-        this(new LocalDocumentStore());
-    }
-
-    public DocumentsService(LocalDocumentStore localStore) {
-        this(localStore, localStore.getFilesDirectory(), new DocumentPreviewService(localStore.getPreviewsDirectory()));
-    }
-
-    public DocumentsService(
-            DocumentRepository repository,
-            Path filesDirectory,
-            DocumentPreviewService previewService
-    ) {
+    public DocumentsService(DocumentRepository repository, DocumentStorage storage) {
         this.repository = repository;
-        this.filesDirectory = filesDirectory;
-        this.previewService = previewService;
+        this.storage = storage;
     }
 
-    /**
-     * Valida o formato, copia o arquivo para a pasta da aplicação com nome único
-     * e salva os metadados no repositório.
-     */
-    public Documents importDocument(Path sourceFile) throws IOException {
-        if (sourceFile == null || Files.notExists(sourceFile) || !Files.isRegularFile(sourceFile)) {
-            throw new IOException("O arquivo selecionado não existe ou é inválido.");
+    public static synchronized DocumentsService getInstance() {
+        if (instance == null) {
+            instance = new DocumentsService(
+                    new LocalDocumentRepository(LocalDocumentRepository.defaultPath()),
+                    new DocumentStorage(DocumentStorage.defaultRoot()));
         }
-
-        String originalName = sourceFile.getFileName().toString();
-        DocumentType type = DocumentType.fromFileName(originalName)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Formato não suportado: " + originalName + ". Use PDF, DOCX, PPTX ou TXT."
-                ));
-
-        Files.createDirectories(filesDirectory);
-
-        String id = UUID.randomUUID().toString();
-        String sanitizedBase = sanitizeFileName(originalName);
-        String storedFileName = id + "_" + sanitizedBase;
-        Path targetPath = filesDirectory.resolve(storedFileName).toAbsolutePath().normalize();
-
-        Files.copy(sourceFile, targetPath, StandardCopyOption.REPLACE_EXISTING);
-        long fileSize = Files.size(targetPath);
-
-        Documents document = new Documents(
-                id,
-                originalName,
-                storedFileName,
-                targetPath.toString(),
-                type,
-                fileSize,
-                LocalDateTime.now()
-        );
-
-        return repository.save(document);
+        return instance;
     }
 
-    public List<Documents> listAll() throws IOException {
+    public DocumentStorage getStorage() {
+        return storage;
+    }
+
+    public List<Documents> list() throws IOException {
         return repository.findAll();
     }
 
-    public List<Documents> queryDocuments(
-            String searchQuery,
-            DocumentType formatFilter,
-            DocumentFilter.DatePreset datePreset,
-            LocalDate customStartDate,
-            LocalDate customEndDate,
-            DocumentFilter.SortOption sortOption
-    ) throws IOException {
-        return DocumentFilter.filterAndSort(
-                repository.findAll(),
-                searchQuery,
-                formatFilter,
-                datePreset,
-                customStartDate,
-                customEndDate,
-                sortOption
-        );
-    }
-
-    public void removeDocument(Documents document) throws IOException {
-        if (document == null) {
-            return;
+    /**
+     * Copia o arquivo para a pasta da aplicação e registra os metadados.
+     *
+     * @throws IllegalArgumentException se o arquivo não existir ou o formato não for suportado
+     * @throws IOException              se a cópia ou o registro falharem (nada fica pela metade)
+     */
+    public Documents add(Path source) throws IOException {
+        if (source == null || !Files.isRegularFile(source)) {
+            throw new IllegalArgumentException("Arquivo não encontrado: " + source);
         }
-        Path storedPath = resolveDocumentPath(document);
-        Files.deleteIfExists(storedPath);
-        previewService.deleteCachedPreview(document.getId());
-        repository.deleteById(document.getId());
-    }
+        String originalName = source.getFileName().toString();
+        DocumentFormat format = DocumentFormat.fromFileName(originalName)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Formato não suportado: " + originalName + " (use PDF, DOCX, PPTX ou TXT)"));
 
-    public void openWithSystemDefault(Documents document) throws IOException {
-        Path filePath = resolveDocumentPath(document);
-        if (Files.notExists(filePath)) {
-            throw new IOException("Arquivo físico não encontrado em: " + filePath);
-        }
+        String id = UUID.randomUUID().toString();
+        String storedName = id + "." + format.extension();
 
-        File file = filePath.toFile();
-        if (Desktop.isDesktopSupported()) {
-            Desktop desktop = Desktop.getDesktop();
-            if (desktop.isSupported(Desktop.Action.OPEN)) {
-                desktop.open(file);
-                return;
+        Path stored = storage.copyIn(source, storedName);
+        try {
+            Documents doc = new Documents(id, originalName, storedName, stored.toString(),
+                    format.extension(), Files.size(stored), Instant.now());
+            repository.save(doc);
+            return doc;
+        } catch (IOException | RuntimeException e) {
+            // Não deixa uma cópia órfã (sem metadados) na pasta da aplicação.
+            try {
+                storage.deleteFile(storedName);
+            } catch (IOException ignored) {
+                LOG.log(System.Logger.Level.WARNING, "Não foi possível limpar " + storedName, ignored);
             }
+            throw e;
         }
-
-        // Fallback multiplataforma caso Desktop.Action.OPEN não esteja disponível
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        ProcessBuilder pb;
-        if (os.contains("win")) {
-            pb = new ProcessBuilder("cmd", "/c", "start", "\"\"", file.getAbsolutePath());
-        } else if (os.contains("mac")) {
-            pb = new ProcessBuilder("open", file.getAbsolutePath());
-        } else {
-            pb = new ProcessBuilder("xdg-open", file.getAbsolutePath());
-        }
-        pb.start();
     }
 
-    public CompletableFuture<DocumentPreviewService.PreviewData> loadPreviewAsync(Documents document) {
-        return previewService.loadPreviewAsync(document, resolveDocumentPath(document));
-    }
-
-    public Path resolveDocumentPath(Documents document) {
-        if (document.getCaminhoArquivo() != null && !document.getCaminhoArquivo().isBlank()) {
-            Path stored = Paths.get(document.getCaminhoArquivo());
-            if (Files.exists(stored)) {
-                return stored;
-            }
+    /** Remove o registro e apaga a cópia (e a miniatura). Falhas ao apagar arquivos viram aviso no log. */
+    public void remove(Documents doc) throws IOException {
+        repository.deleteById(doc.getId());
+        try {
+            storage.deleteFile(doc.getStoredName());
+            storage.deleteThumbnail(doc.getId());
+        } catch (IOException | RuntimeException e) {
+            LOG.log(System.Logger.Level.WARNING, "Arquivo de " + doc.getOriginalName() + " não pôde ser apagado", e);
         }
-        return filesDirectory.resolve(document.getNomeArquivoArmazenado());
     }
 
-    private String sanitizeFileName(String originalName) {
-        return originalName.replaceAll("[^a-zA-Z0-9._-]", "_");
+    /** Localização atual do arquivo (derivada do nome armazenado, então sobrevive à mudança de pasta do usuário). */
+    public Path fileOf(Documents doc) {
+        return storage.resolve(doc.getStoredName());
     }
 }

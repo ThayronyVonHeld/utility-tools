@@ -1,129 +1,65 @@
 package com.sgr.utilitytools_v1.documents;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
+import java.time.Instant;
 import java.util.Objects;
 
-public class Documents {
+/**
+ * Metadados de um documento cadastrado. O arquivo em si fica em disco (veja {@link DocumentStorage});
+ * estes são exatamente os campos que, no futuro, serão gravados no MongoDB:
+ * id, nome original, nome armazenado, caminho, extensão, tamanho e data de inserção.
+ */
+public final class Documents {
 
-    private static final DateTimeFormatter DISPLAY_DATE_FORMAT =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private final String id;
+    private final String originalName;
+    private final String storedName;
+    private final String path;
+    private final String extension;
+    private final long sizeBytes;
+    private final Instant insertedAt;
 
-    private String id;
-    private String nomeOriginal;
-    private String nomeArquivoArmazenado;
-    private String caminhoArquivo;
-    private DocumentType extensao;
-    private long tamanho;
-    private LocalDateTime dataInsercao;
-
-    public Documents() {
+    public Documents(String id, String originalName, String storedName, String path,
+                     String extension, long sizeBytes, Instant insertedAt) {
+        this.id = Objects.requireNonNull(id, "id");
+        this.originalName = Objects.requireNonNull(originalName, "originalName");
+        this.storedName = Objects.requireNonNull(storedName, "storedName");
+        this.path = Objects.requireNonNull(path, "path");
+        this.extension = Objects.requireNonNull(extension, "extension");
+        this.sizeBytes = sizeBytes;
+        this.insertedAt = Objects.requireNonNull(insertedAt, "insertedAt");
     }
 
-    public Documents(
-            String id,
-            String nomeOriginal,
-            String nomeArquivoArmazenado,
-            String caminhoArquivo,
-            DocumentType extensao,
-            long tamanho,
-            LocalDateTime dataInsercao
-    ) {
-        this.id = Objects.requireNonNull(id, "id não pode ser nulo");
-        this.nomeOriginal = Objects.requireNonNull(nomeOriginal, "nomeOriginal não pode ser nulo");
-        this.nomeArquivoArmazenado = Objects.requireNonNull(nomeArquivoArmazenado, "nomeArquivoArmazenado não pode ser nulo");
-        this.caminhoArquivo = Objects.requireNonNull(caminhoArquivo, "caminhoArquivo não pode ser nulo");
-        this.extensao = Objects.requireNonNull(extensao, "extensao não pode ser nula");
-        this.tamanho = tamanho;
-        this.dataInsercao = Objects.requireNonNull(dataInsercao, "dataInsercao não pode ser nula");
+    public String getId() { return id; }
+    public String getOriginalName() { return originalName; }
+    public String getStoredName() { return storedName; }
+    public String getPath() { return path; }
+    public String getExtension() { return extension; }
+    public long getSizeBytes() { return sizeBytes; }
+    public Instant getInsertedAt() { return insertedAt; }
+
+    /** Formato reconhecido, ou null se a extensão não for suportada. */
+    public DocumentFormat getFormat() {
+        return DocumentFormat.fromExtension(extension).orElse(null);
     }
 
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getNomeOriginal() {
-        return nomeOriginal;
-    }
-
-    public void setNomeOriginal(String nomeOriginal) {
-        this.nomeOriginal = nomeOriginal;
-    }
-
-    public String getNomeArquivoArmazenado() {
-        return nomeArquivoArmazenado;
-    }
-
-    public void setNomeArquivoArmazenado(String nomeArquivoArmazenado) {
-        this.nomeArquivoArmazenado = nomeArquivoArmazenado;
-    }
-
-    public String getCaminhoArquivo() {
-        return caminhoArquivo;
-    }
-
-    public void setCaminhoArquivo(String caminhoArquivo) {
-        this.caminhoArquivo = caminhoArquivo;
-    }
-
-    public DocumentType getExtensao() {
-        return extensao;
-    }
-
-    public void setExtensao(DocumentType extensao) {
-        this.extensao = extensao;
-    }
-
-    public long getTamanho() {
-        return tamanho;
-    }
-
-    public void setTamanho(long tamanho) {
-        this.tamanho = tamanho;
-    }
-
-    public LocalDateTime getDataInsercao() {
-        return dataInsercao;
-    }
-
-    public void setDataInsercao(LocalDateTime dataInsercao) {
-        this.dataInsercao = dataInsercao;
-    }
-
-    public String getFormattedDate() {
-        return dataInsercao != null ? dataInsercao.format(DISPLAY_DATE_FORMAT) : "-";
-    }
-
-    public String getFormattedSize() {
-        if (tamanho < 1024) {
-            return tamanho + " B";
-        }
-        double kb = tamanho / 1024.0;
-        if (kb < 1024) {
-            return String.format(Locale.forLanguageTag("pt-BR"), "%.1f KB", kb);
-        }
-        double mb = kb / 1024.0;
-        if (mb < 1024) {
-            return String.format(Locale.forLanguageTag("pt-BR"), "%.1f MB", mb);
-        }
-        double gb = mb / 1024.0;
-        return String.format(Locale.forLanguageTag("pt-BR"), "%.2f GB", gb);
+    /** Nome sem a extensão, para exibir no card. */
+    public String getDisplayName() {
+        int dot = originalName.lastIndexOf('.');
+        return dot > 0 ? originalName.substring(0, dot) : originalName;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Documents that)) return false;
-        return Objects.equals(id, that.id);
+        return o instanceof Documents d && d.id.equals(id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return id.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return originalName;
     }
 }
