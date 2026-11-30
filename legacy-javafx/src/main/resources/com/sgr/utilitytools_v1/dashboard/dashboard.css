@@ -243,3 +243,20 @@
     -fx-underline: true;
     -fx-text-fill: #1D4ED8;
 }
+
+.overlay-page {
+    -fx-background-color: #F0F8FF;
+    -fx-background-radius: 0;
+}
+
+.overlay-page {
+    -fx-background-color: rgba(255, 255, 255, 0.98);
+}
+.overlay-backdrop {
+    -fx-background-color: rgba(15, 23, 42, 0.45);
+}
+.overlay-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.28), 24, 0, 0, 8);
+}

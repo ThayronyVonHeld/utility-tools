@@ -31,6 +31,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
+import com.sgr.utilitytools_v1.dashboard.DashboardController;
+import com.sgr.utilitytools_v1.dashboard.DashboardShortcut;
 
 public class MainController implements Initializable {
 
@@ -56,6 +58,7 @@ public class MainController implements Initializable {
 
         Navigator.setMainPane(mainPane);
         Navigator.loadView(View.DASHBOARD);
+        wireDashboardOverlay();
 
         for (Node node : sidebarContainer.getChildren()) {
             if (node instanceof Button btn) {
@@ -142,6 +145,26 @@ public class MainController implements Initializable {
         menuOpen = !menuOpen;
     }
 
+    private void wireDashboardOverlay() {
+        if (Navigator.getCurrentController() instanceof DashboardController dashboard) {
+            dashboard.setPageFactory(shortcut -> {
+                View view = viewFor(shortcut);
+                return view != null ? Navigator.loadViewNode(view) : null;
+            });
+        }
+    }
+
+    private static View viewFor(DashboardShortcut shortcut) {
+        return switch (shortcut) {
+            case PASSWORD_SAFE   -> View.PASSWORD_SAFE;
+            case PHONES_CONTACTS -> View.PHONE_CONTACTS;
+            case DOCUMENTS       -> View.DOCUMENTS;
+            case CALENDAR_AGENDA -> View.CALENDAR;
+            case ALARMS, TIMER   -> View.CLOCK;
+            case QUICK_NOTES     -> null;   // tratado dentro do DashboardController
+        };
+    }
+
     @FXML private void openDashboard() { Navigator.loadView(View.DASHBOARD); }
 
     @FXML private void openSafe() { Navigator.loadView(View.PASSWORD_SAFE); }
@@ -182,6 +205,7 @@ public class MainController implements Initializable {
             }
         });
     }
+
 
     @FXML
     private void minimize() {
