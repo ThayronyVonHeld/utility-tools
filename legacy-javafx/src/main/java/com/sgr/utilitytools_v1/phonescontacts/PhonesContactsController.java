@@ -12,13 +12,17 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Pane;
 
+import java.io.IOException;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
 public class PhonesContactsController implements Initializable {
+
+    private static final System.Logger LOG = System.getLogger(PhonesContactsController.class.getName());
 
     private static final List<String> PRACAS =
             List.of("Rio de Janeiro", "São Paulo", "Belo Horizonte", "Brasília");
@@ -37,6 +41,10 @@ public class PhonesContactsController implements Initializable {
     private FilteredList<PhonesContacts> filtrada;
     private PhonesContacts editando; // null = adicionando
 
+    private final PhonesContactsService service = PhonesContactsService.getInstance();
+    // Contatos salvos em uma praça que não existe mais na lista: mantidos para não serem apagados no próximo save.
+    private final List<PhonesContacts> pracaDesconhecida = new ArrayList<>();
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         paineadd.setVisible(false);
@@ -44,6 +52,8 @@ public class PhonesContactsController implements Initializable {
         for (String praca : PRACAS) {
             contatos.put(praca, FXCollections.observableArrayList());
         }
+
+        carregarSalvos();
 
         myChoiceBox.getItems().addAll(contatos.keySet());
         atribuir.getItems().addAll(contatos.keySet());
@@ -53,6 +63,39 @@ public class PhonesContactsController implements Initializable {
 
         myChoiceBox.getSelectionModel().selectFirst();
         carregarPraca();
+    }
+
+    private void carregarSalvos() {
+        try {
+            for (PhonesContacts c : service.load()) {
+                ObservableList<PhonesContacts> praca = contatos.get(c.getPraca());
+                if (praca != null) {
+                    praca.add(c);
+                } else {
+                    pracaDesconhecida.add(c);
+                }
+            }
+        } catch (IOException e) {
+            LOG.log(System.Logger.Level.ERROR, "Falha ao ler contatos", e);
+            Dialogs.error("Erro ao carregar contatos", "Não foi possível ler os contatos salvos.");
+        }
+    }
+
+    /** Grava todos os contatos em disco. Chamado a cada alteração. */
+    private boolean salvarNoDisco() {
+        List<PhonesContacts> todos = new ArrayList<>();
+        for (ObservableList<PhonesContacts> praca : contatos.values()) {
+            todos.addAll(praca);
+        }
+        todos.addAll(pracaDesconhecida);
+        try {
+            service.save(todos);
+            return true;
+        } catch (IOException e) {
+            LOG.log(System.Logger.Level.ERROR, "Falha ao salvar contatos", e);
+            Dialogs.error("Erro ao salvar", "Não foi possível gravar os contatos no disco.");
+            return false;
+        }
     }
 
     private void carregarPraca() {
@@ -114,6 +157,7 @@ public class PhonesContactsController implements Initializable {
             contatos.get(editando.getPraca()).remove(editando);
         }
         contatos.get(praca).add(new PhonesContacts(nome, fone, praca));
+        salvarNoDisco();
         editando = null;
         paineadd.setVisible(false);
 
