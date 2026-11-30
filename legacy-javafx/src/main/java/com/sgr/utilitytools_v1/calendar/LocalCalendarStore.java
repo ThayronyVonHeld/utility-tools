@@ -283,8 +283,8 @@ public class LocalCalendarStore implements CalendarRepository {
         }
     }
 
-    private List> parseObjects(String json) {
-        List> list = new ArrayList<>();
+    private List<Map<String, String>> parseObjects(String json) {
+        List<Map<String, String>> list = new ArrayList<>();
         Matcher objMatcher = OBJECT_PATTERN.matcher(json);
         while (objMatcher.find()) {
             Map<String, String> map = new LinkedHashMap<>();
@@ -302,6 +302,9 @@ public class LocalCalendarStore implements CalendarRepository {
         }
         return list;
     }
+
+
+
 
     private static String escape(String v) {
         if (v == null) return "";

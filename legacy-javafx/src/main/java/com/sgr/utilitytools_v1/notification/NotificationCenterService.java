@@ -11,15 +11,17 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
-/**
- * Hub centralizado de notificações do Projeto Canivete.
- * Unifica disparos de Lembretes do Calendário, Alarmes e Timer.
- */
 public final class NotificationCenterService {
 
     private static final NotificationCenterService INSTANCE = new NotificationCenterService();
 
-    private final ObservableList<AppNotification> notifications = FXCollections.observableArrayList();
+    private final ObservableList<AppNotification> notifications =
+            FXCollections.observableArrayList();
+
+    /** Wrapper cacheado — evita criar um novo a cada chamada e vaza listeners. */
+    private final ObservableList<AppNotification> readOnlyNotifications =
+            FXCollections.unmodifiableObservableList(notifications);
+
     private final IntegerProperty unreadCount = new SimpleIntegerProperty(0);
     private final List<Consumer<AppNotification>> liveListeners = new CopyOnWriteArrayList<>();
 
@@ -30,6 +32,8 @@ public final class NotificationCenterService {
         return INSTANCE;
     }
 
+    // ==================== PUBLICAÇÃO ====================
+
     public AppNotification publish(
             NotificationSource source,
             String title,
@@ -37,41 +41,39 @@ public final class NotificationCenterService {
             String referenceId,
             boolean playSound
     ) {
-        AppNotification notification = new AppNotification(source, title, message, referenceId);
-
-        Runnable dispatch = () -> {
-            notifications.add(0, notification);
-            recalculateUnreadCount();
-            for (Consumer<AppNotification> listener : liveListeners) {
-                listener.accept(notification);
-            }
-        };
-
-        if (Platform.isFxApplicationThread()) {
-            dispatch.run();
-        } else {
-            try {
-                Platform.runLater(dispatch);
-            } catch (IllegalStateException e) {
-                // Ambiente headless / testes unitários sem JavaFX Toolkit inicializado
-                notifications.add(0, notification);
-                recalculateUnreadCount();
-                for (Consumer<AppNotification> listener : liveListeners) {
-                    listener.accept(notification);
-                }
-            }
+        AppNotification notification;
+        try {
+            notification = new AppNotification(source, title, message, referenceId);
+        } catch (Throwable invalidArgs) {
+            // source/title nulos: contrato é "nunca lançar"
+            return null;
         }
 
+        runOnFxThreadOrFallback(() -> dispatchToState(notification));
+
         if (playSound) {
-            try {
-                AlarmSound.play();
-            } catch (Throwable ignored) {
-                // Evita falha caso o dispositivo de áudio não esteja disponível
-            }
+            playSoundSafely();
         }
 
         return notification;
     }
+
+    private void dispatchToState(AppNotification notification) {
+        try {
+            notifications.add(0, notification);
+            recalculateUnreadCount();
+        } catch (Throwable ignored) {
+        }
+        for (Consumer<AppNotification> listener : liveListeners) {
+            try {
+                listener.accept(notification);
+            } catch (Throwable ignored) {
+                // Um listener com defeito não derruba os demais
+            }
+        }
+    }
+
+    // ==================== LISTENERS ====================
 
     public void addListener(Consumer<AppNotification> listener) {
         if (listener != null) {
@@ -83,8 +85,10 @@ public final class NotificationCenterService {
         liveListeners.remove(listener);
     }
 
+    // ==================== CONSULTA / MUTAÇÃO ====================
+
     public ObservableList<AppNotification> getNotifications() {
-        return FXCollections.unmodifiableObservableList(notifications);
+        return readOnlyNotifications;
     }
 
     public IntegerProperty unreadCountProperty() {
@@ -96,21 +100,57 @@ public final class NotificationCenterService {
     }
 
     public void markAsRead(String notificationId) {
-        notifications.stream()
-                .filter(n -> n.getId().equals(notificationId))
-                .findFirst()
-                .ifPresent(AppNotification::markAsRead);
-        recalculateUnreadCount();
+        runOnFxThreadOrFallback(() -> {
+            notifications.stream()
+                    .filter(n -> n.getId().equals(notificationId))
+                    .findFirst()
+                    .ifPresent(AppNotification::markAsRead);
+            recalculateUnreadCount();
+        });
     }
 
     public void markAllAsRead() {
-        notifications.forEach(AppNotification::markAsRead);
-        recalculateUnreadCount();
+        runOnFxThreadOrFallback(() -> {
+            notifications.forEach(AppNotification::markAsRead);
+            recalculateUnreadCount();
+        });
     }
 
     public void clearAll() {
-        notifications.clear();
-        recalculateUnreadCount();
+        runOnFxThreadOrFallback(() -> {
+            notifications.clear();
+            recalculateUnreadCount();
+        });
+    }
+
+    // ==================== HELPERS DE THREAD / SOM ====================
+
+    private void runOnFxThreadOrFallback(Runnable action) {
+        Runnable safe = () -> {
+            try {
+                action.run();
+            } catch (Throwable ignored) {
+            }
+        };
+
+        if (Platform.isFxApplicationThread()) {
+            safe.run();
+            return;
+        }
+
+        try {
+            Platform.runLater(safe);
+        } catch (Throwable toolkitUnavailable) {
+            safe.run();
+        }
+    }
+    
+    private void playSoundSafely() {
+        try {
+            AlarmSound.getInstance().playOnce();
+        } catch (Throwable ignored) {
+            // Som é opcional: nunca propaga para o scheduler de lembretes
+        }
     }
 
     private void recalculateUnreadCount() {
