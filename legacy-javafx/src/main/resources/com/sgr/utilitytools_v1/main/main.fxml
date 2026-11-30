@@ -12,7 +12,7 @@
 <?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<BorderPane prefHeight="609.0" prefWidth="989.0" stylesheets="@main.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.app.MainController">
+<BorderPane prefHeight="609.0" prefWidth="989.0" stylesheets="@main.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.app.MainController">
 
    <top>
       <HBox alignment="CENTER_LEFT" prefHeight="44.0" prefWidth="802.0" spacing="10" styleClass="top-bar">
@@ -31,17 +31,17 @@
          
                   <HBox layoutX="3.0" layoutY="-1.0" prefHeight="0.0" prefWidth="0.0" spacing="5">
             <children>
-                        <Button prefHeight="30.0" prefWidth="17.0" styleClass="bottonTransparent, mouse-movedGeneral" text="-">
+                        <Button onAction="#minimize" prefHeight="30.0" prefWidth="17.0" styleClass="bottonTransparent, mouse-movedGeneral" text="-">
                            <font>
                               <Font name="System Bold" size="14.0" />
                            </font>
                         </Button>
-                        <Button styleClass="bottonTransparent, mouse-movedGeneral" text="o">
+                        <Button onAction="#toggleMaximize" styleClass="bottonTransparent, mouse-movedGeneral" text="o">
                            <font>
                               <Font size="14.0" />
                            </font>
                         </Button>
-                        <Button onAction="#exit" prefHeight="22.0" prefWidth="20.0" style="-: ;" styleClass="bottonTransparent, mouse-movedclose" text="X">
+                        <Button onAction="#exit" prefHeight="22.0" prefWidth="20.0" styleClass="bottonTransparent, mouse-movedclose" text="X">
                            <font>
                               <Font name="System Bold" size="14.0" />
                            </font>
@@ -107,13 +107,13 @@
                </graphic>
             </Button>
             <Separator prefWidth="200.0" />
-            <Button alignment="BASELINE_LEFT" graphicTextGap="20.0" minHeight="-Infinity" onAction="#openTimeSheet" prefHeight="38.0" prefWidth="190.0" styleClass="bottonTransparent, mouse-moved" text="Intranet">
+            <Button alignment="BASELINE_LEFT" graphicTextGap="20.0" minHeight="-Infinity" onAction="#openIntranet" prefHeight="38.0" prefWidth="190.0" styleClass="bottonTransparent, mouse-moved" text="Intranet">
                <graphic>
                   <FontIcon iconColor="#464545" iconLiteral="fas-briefcase" iconSize="15" />
                </graphic>
             </Button>
             <Separator prefWidth="200.0" />
-            <Button alignment="BASELINE_LEFT" graphicTextGap="20.0" minHeight="-Infinity" onAction="#openIntranet" prefHeight="38.0" prefWidth="190.0" styleClass="bottonTransparent, mouse-moved" text="Folha de Ponto">
+            <Button alignment="BASELINE_LEFT" graphicTextGap="20.0" minHeight="-Infinity" onAction="#openTimeSheet" prefHeight="38.0" prefWidth="190.0" styleClass="bottonTransparent, mouse-moved" text="Folha de Ponto">
                <graphic>
                   <FontIcon iconColor="#464545" iconLiteral="fas-id-card" iconSize="15" />
                </graphic>

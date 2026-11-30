@@ -1,19 +1,111 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.text.*?>
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<StackPane prefHeight="500.0"
+           prefWidth="750.0"
+           xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.sgr.utilitytools_v1.documents.DocumentsController"
+           stylesheets="@documents.css"
+           styleClass="root">
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
-   <children>
-      <Label text="Documents View">
-         <font>
-            <Font size="34.0" />
-         </font>
-      </Label>
-   </children>
+    <VBox spacing="0.0">
+
+        <!-- Cabeçalho: título, cadastro, pesquisa, filtros e ordenação -->
+        <VBox spacing="12" styleClass="header">
+
+            <padding>
+                <Insets top="20" right="20" bottom="15" left="20"/>
+            </padding>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="📄 Documentos" styleClass="title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="+ Adicionar"
+                        onAction="#addDocuments"
+                        styleClass="primary-button"/>
+            </HBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="searchField"
+                           promptText="🔍 Pesquisar por nome..."
+                           prefHeight="35"
+                           HBox.hgrow="ALWAYS"/>
+
+                <Label text="Formato"/>
+
+                <ChoiceBox fx:id="formatChoice"
+                           prefWidth="100"
+                           prefHeight="35"/>
+            </HBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Inserido de"/>
+
+                <DatePicker fx:id="fromDate" prefWidth="140"/>
+
+                <Label text="até"/>
+
+                <DatePicker fx:id="toDate" prefWidth="140"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="Ordenar por"/>
+
+                <ChoiceBox fx:id="sortChoice"
+                           prefWidth="110"
+                           prefHeight="35"/>
+
+                <Button fx:id="directionButton"
+                        text="↓"
+                        onAction="#toggleDirection"
+                        prefWidth="45"/>
+
+                <Button text="Limpar filtros"
+                        onAction="#clearFilters"/>
+            </HBox>
+
+            <Label fx:id="countLabel" styleClass="muted"/>
+
+        </VBox>
+
+        <!-- Grelha de cards -->
+        <StackPane VBox.vgrow="ALWAYS">
+
+            <ScrollPane fx:id="scroll"
+                        fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        styleClass="cards-scroll">
+
+                <content>
+                    <FlowPane fx:id="grid"
+                              hgap="16"
+                              vgap="16"
+                              styleClass="cards-grid">
+
+                        <padding>
+                            <Insets top="15"
+                                    right="20"
+                                    bottom="20"
+                                    left="20"/>
+                        </padding>
+
+                    </FlowPane>
+                </content>
+
+            </ScrollPane>
+
+            <!-- Estado vazio -->
+            <Label fx:id="emptyLabel"
+                   styleClass="empty-label"
+                   visible="false"
+                   managed="false"/>
+
+        </StackPane>
+
+    </VBox>
+
 </StackPane>

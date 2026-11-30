@@ -2,13 +2,12 @@ module com.sgr.utilitytools_v1 {
 
     requires javafx.controls;
     requires javafx.fxml;
-    requires javafx.web;
-    requires javafx.swing;
     requires javafx.media;
     requires javafx.graphics;
     requires java.desktop;
+    requires javafx.swing;
+    requires org.apache.pdfbox;
 
-    requires com.jfoenix;
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.fontawesome6;
     requires javafx.base;
@@ -21,6 +20,11 @@ module com.sgr.utilitytools_v1 {
     opens com.sgr.utilitytools_v1.clock.timer to javafx.fxml;
     opens com.sgr.utilitytools_v1.phonescontacts to javafx.fxml;
     opens com.sgr.utilitytools_v1.passwordsafe to javafx.fxml;
+<<<<<<< HEAD
+=======
+    opens com.sgr.utilitytools_v1.documents to javafx.fxml;
+    opens com.sgr.utilitytools_v1.calendar to javafx.fxml;
+>>>>>>> teste
 
     exports com.sgr.utilitytools_v1.app;
 }

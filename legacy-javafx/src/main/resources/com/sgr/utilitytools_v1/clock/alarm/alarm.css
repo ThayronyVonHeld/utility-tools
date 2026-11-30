@@ -18,3 +18,29 @@
 
 
 }
+
+.bottonCircle:selected{
+-fx-background-color: #0949b9;
+-fx-text-fill: white;
+}
+
+.alarm-item{
+-fx-border-color: transparent transparent #d9d9d9 transparent;
+}
+
+/* Interruptor (liga/desliga): o círculo branco do gráfico anda para a direita quando selecionado */
+.switch{
+-fx-background-color: #b8b8b8;
+-fx-background-radius: 14;
+-fx-min-width: 46;
+-fx-pref-width: 46;
+-fx-pref-height: 26;
+-fx-padding: 0 3 0 3;
+-fx-alignment: center-left;
+-fx-cursor: hand;
+}
+
+.switch:selected{
+-fx-background-color: #0949b9;
+-fx-alignment: center-right;
+}

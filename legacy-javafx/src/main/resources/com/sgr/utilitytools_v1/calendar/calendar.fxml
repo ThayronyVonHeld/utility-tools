@@ -1,19 +1,106 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.text.*?>
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
+<StackPane styleClass="calendar-root"
+           stylesheets="@calendar.css"
+           xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.sgr.utilitytools_v1.calendar.CalendarController">
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
-   <children>
-      <Label text="Calendar View">
-         <font>
-            <Font size="45.0" />
-         </font>
-      </Label>
-   </children>
+    <VBox spacing="0.0">
+
+        <!-- Cabeçalho -->
+        <VBox spacing="12.0" styleClass="calendar-header">
+            <padding>
+                <Insets top="18.0" right="20.0" bottom="12.0" left="20.0"/>
+            </padding>
+
+            <!-- Linha 1: Título do período + Ações de criação -->
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <VBox spacing="2.0">
+                    <Label fx:id="lblCurrentPeriod"
+                           text="Novembro 2026"
+                           styleClass="page-title"/>
+
+                    <Label fx:id="lblSubtitle"
+                           text="Visão Mensal"
+                           styleClass="page-subtitle"/>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button text="+ Tarefa"
+                        onAction="#handleNewTask"
+                        styleClass="secondary-button"/>
+
+                <Button text="+ Evento"
+                        onAction="#handleNewEvent"
+                        styleClass="primary-button"/>
+            </HBox>
+
+            <!-- Linha 2: Navegação temporal + Seletor de visualização -->
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <Button text="◀"
+                        onAction="#handlePreviousPeriod"
+                        styleClass="nav-button"/>
+
+                <Button text="Hoje"
+                        onAction="#handleToday"
+                        styleClass="nav-button"/>
+
+                <Button text="▶"
+                        onAction="#handleNextPeriod"
+                        styleClass="nav-button"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <HBox spacing="4.0" styleClass="view-switcher-bar">
+                    <ToggleButton fx:id="btnViewMonth"
+                                  text="Mensal"
+                                  styleClass="view-toggle"/>
+
+                    <ToggleButton fx:id="btnViewWeek"
+                                  text="Semanal"
+                                  styleClass="view-toggle"/>
+
+                    <ToggleButton fx:id="btnViewDay"
+                                  text="Diário"
+                                  styleClass="view-toggle"/>
+
+                    <ToggleButton fx:id="btnViewAgenda"
+                                  text="Agenda"
+                                  styleClass="view-toggle"/>
+
+                    <ToggleButton fx:id="btnViewKanban"
+                                  text="Tarefas (Kanban)"
+                                  styleClass="view-toggle"/>
+                </HBox>
+            </HBox>
+        </VBox>
+
+        <!-- Área de trabalho -->
+        <StackPane fx:id="workspaceContainer"
+                   VBox.vgrow="ALWAYS">
+            <padding>
+                <Insets top="0.0" right="20.0" bottom="18.0" left="20.0"/>
+            </padding>
+        </StackPane>
+
+    </VBox>
+
+    <!-- Área flutuante para notificações -->
+    <VBox fx:id="toastContainer"
+          spacing="8.0"
+          alignment="BOTTOM_RIGHT"
+          pickOnBounds="false"
+          StackPane.alignment="BOTTOM_RIGHT"/>
+
 </StackPane>

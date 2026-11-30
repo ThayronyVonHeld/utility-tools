@@ -1,0 +1,278 @@
+.calendar-root {
+    -fx-background-color: #F4F5F7;
+}
+
+.page-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F2937;
+}
+
+.page-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #6B7280;
+}
+
+.primary-button {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #1D4ED8;
+}
+
+.secondary-button {
+    -fx-background-color: #E5E7EB;
+    -fx-text-fill: #1F2937;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #D1D5DB;
+}
+
+.nav-button {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D1D5DB;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5 10 5 10;
+    -fx-cursor: hand;
+}
+
+.view-switcher-bar {
+    -fx-background-color: #E5E7EB;
+    -fx-padding: 3;
+    -fx-background-radius: 8;
+}
+
+.view-toggle {
+    -fx-background-color: transparent;
+    -fx-text-fill: #374151;
+    -fx-font-size: 12px;
+    -fx-padding: 5 12 5 12;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.view-toggle:selected {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #111827;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 4, 0, 0, 1);
+}
+
+/* Visão Mensal */
+.month-weekday-header {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #4B5563;
+}
+
+.month-day-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.month-day-cell.outside-month {
+    -fx-background-color: #F9FAFB;
+    -fx-opacity: 0.65;
+}
+
+.month-day-cell.today-cell {
+    -fx-border-color: #2563EB;
+    -fx-border-width: 1.5;
+}
+
+.month-day-cell.selected-day-cell {
+    -fx-background-color: #EFF6FF;
+}
+
+.day-number {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #111827;
+}
+
+.calendar-chip-event {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 10.5px;
+    -fx-padding: 2 5 2 5;
+    -fx-background-radius: 4;
+}
+
+.calendar-chip-task {
+    -fx-background-color: #FEF3C7;
+    -fx-text-fill: #92400E;
+    -fx-font-size: 10.5px;
+    -fx-padding: 2 5 2 5;
+    -fx-background-radius: 4;
+}
+
+.more-items-label {
+    -fx-font-size: 10px;
+    -fx-text-fill: #6B7280;
+}
+
+/* Visão Semanal & Diária */
+.week-day-column,
+.day-side-panel {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.week-column-header,
+.section-heading {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F2937;
+}
+
+.week-event-card {
+    -fx-background-color: #F8FAFC;
+    -fx-border-width: 0 0 0 3;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.week-task-card {
+    -fx-background-color: #FFFBEB;
+    -fx-border-color: #F59E0B;
+    -fx-border-width: 0 0 0 3;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.day-hour-slot {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E5E7EB transparent;
+    -fx-min-height: 40px;
+}
+
+.hour-gutter-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #6B7280;
+}
+
+.day-event-pill {
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+}
+
+.reminder-mini-card {
+    -fx-background-color: #EFF6FF;
+    -fx-background-radius: 6;
+}
+
+/* Visão Agenda */
+.agenda-group-header {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F2937;
+}
+
+.agenda-item-row {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.agenda-kind-badge {
+    -fx-background-color: #F3F4F6;
+    -fx-text-fill: #374151;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 8 3 8;
+    -fx-background-radius: 4;
+}
+
+/* Visão Kanban */
+.kanban-column {
+    -fx-background-color: #EBEEF2;
+    -fx-background-radius: 8;
+}
+
+.kanban-counter {
+    -fx-background-color: #D1D5DB;
+    -fx-text-fill: #1F2937;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 7 1 7;
+    -fx-background-radius: 10;
+}
+
+.kanban-card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.priority-badge {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 6 2 6;
+    -fx-background-radius: 4;
+}
+
+.kanban-move-btn,
+.icon-subtle-btn {
+    -fx-background-color: #F3F4F6;
+    -fx-text-fill: #374151;
+    -fx-font-size: 11px;
+    -fx-padding: 2 7 2 7;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+/* Toast de Notificação */
+.notification-toast {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #2563EB;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.18), 12, 0, 0, 4);
+}
+
+.toast-source-badge {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 6 2 6;
+    -fx-background-radius: 4;
+}
+
+.item-title-bold {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #111827;
+}
+
+.meta-small {
+    -fx-font-size: 11px;
+    -fx-text-fill: #6B7280;
+}
+
+.transparent-scroll,
+.transparent-scroll > .viewport {
+    -fx-background-color: transparent;
+}

@@ -13,9 +13,9 @@
 <?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<StackPane stylesheets="@timer.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.clock.timer.TimerController">
+<StackPane stylesheets="@timer.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.clock.timer.TimerController">
    <children>
-      <AnchorPane fx:id="PaneARC" minHeight="0.0" minWidth="0.0" prefHeight="439.0" prefWidth="430.0">
+      <AnchorPane fx:id="paneArc" minHeight="0.0" minWidth="0.0" prefHeight="439.0" prefWidth="430.0">
          <children>
             <Circle fx:id="bgCircle" fill="DODGERBLUE" layoutX="296.0" layoutY="167.0" radius="106.0" stroke="BLACK" styleClass="bg-circle" />
             <Arc fx:id="bgArc" fill="DODGERBLUE" layoutX="296.0" layoutY="167.0" length="400.0" radiusX="106.0" radiusY="106.0" startAngle="93.0" stroke="BLACK" strokeLineCap="ROUND" styleClass="bg-arc" />
@@ -24,15 +24,15 @@
                   <Font name="Arial" size="36.0" />
                </font>
             </Label>
-            <Button layoutX="184.0" layoutY="321.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="49.0" text="Start" />
-            <Button layoutX="388.0" layoutY="321.0" mnemonicParsing="false" text="Stop" />
+            <Button layoutX="184.0" layoutY="321.0" mnemonicParsing="false" onAction="#handlePlay" prefHeight="25.0" prefWidth="49.0" text="Start" />
+            <Button layoutX="388.0" layoutY="321.0" mnemonicParsing="false" onAction="#handleStop" text="Stop" />
          </children>
       </AnchorPane>
-      <AnchorPane fx:id="SelectTimerTeste" prefHeight="383.0" prefWidth="580.0">
+      <AnchorPane fx:id="selectTimerPane" prefHeight="383.0" prefWidth="580.0">
          <children>
             <Pane layoutX="127.0" layoutY="28.0" opacity="0.8" prefHeight="306.0" prefWidth="353.0" styleClass="teste">
                <children>
-                  <GridPane alignment="CENTER" hgap="20" layoutX="58.0" layoutY="46.0" prefHeight="180.0" prefWidth="237.0" vgap="10">
+                  <GridPane fx:id="selectorGrid" alignment="CENTER" hgap="20" layoutX="58.0" layoutY="46.0" onScroll="#onScrollSelector" prefHeight="180.0" prefWidth="237.0" vgap="10">
                      <columnConstraints>
                         <ColumnConstraints percentWidth="33.33" />
                         <ColumnConstraints percentWidth="33.33" />
