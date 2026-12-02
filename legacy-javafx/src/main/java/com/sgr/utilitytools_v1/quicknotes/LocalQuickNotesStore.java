@@ -1,30 +1,29 @@
 package com.sgr.utilitytools_v1.quicknotes;
 
+import com.sgr.utilitytools_v1.util.AppPaths;
+import com.sgr.utilitytools_v1.util.Json;
+import com.sgr.utilitytools_v1.util.JsonFiles;
+
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
+/**
+ * Notas rápidas em {@code notes.json}. O JSON é lido por um parser de verdade, então chaves, aspas e barras
+ * invertidas no texto da nota ({@code ${HOME}}, {@code C:\temp}) são preservadas.
+ *
+ * <p>Compatível com arquivos antigos (campos {@code titulo}, {@code conteudo}, {@code fixada},
+ * {@code criadaEm}, {@code atualizadaEm}); a gravação usa os nomes em inglês.
+ */
 public class LocalQuickNotesStore implements QuickNotesRepository {
 
-    private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
-    private static final Pattern OBJECT_PATTERN = Pattern.compile("\\{[^{}]*}");
-    private static final Pattern FIELD_PATTERN = Pattern.compile(
-            "\"([^\"]+)\"\\s*:\\s*(?:\"((?:\\\\.|[^\"\\\\])*)\"|(true|false))"
-    );
+    private static final System.Logger LOG = System.getLogger(LocalQuickNotesStore.class.getName());
 
-    private final Path baseDirectory;
     private final Path notesFile;
 
     public LocalQuickNotesStore() {
@@ -32,50 +31,21 @@ public class LocalQuickNotesStore implements QuickNotesRepository {
     }
 
     public LocalQuickNotesStore(Path baseDirectory) {
-        this.baseDirectory = baseDirectory;
         this.notesFile = baseDirectory.resolve("notes.json");
     }
 
     public static Path defaultStoragePath() {
-        return Paths.get(System.getProperty("user.home"), ".utility-tools", "quicknotes");
-    }
-
-    private synchronized void ensureFile() throws IOException {
-        Files.createDirectories(baseDirectory);
-        if (Files.notExists(notesFile)) {
-            writeAtomically("[]\n");
-        }
+        return AppPaths.resolve("quicknotes");
     }
 
     @Override
     public synchronized List<QuickNote> findAll() throws IOException {
-        ensureFile();
-        String json = Files.readString(notesFile, StandardCharsets.UTF_8).trim();
-        if (json.isEmpty() || "[]".equals(json)) {
-            return new ArrayList<>();
-        }
-
         List<QuickNote> list = new ArrayList<>();
-        Matcher objMatcher = OBJECT_PATTERN.matcher(json);
-        while (objMatcher.find()) {
-            Map<String, String> fields = new LinkedHashMap<>();
-            Matcher fieldMatcher = FIELD_PATTERN.matcher(objMatcher.group());
-            while (fieldMatcher.find()) {
-                String key = fieldMatcher.group(1);
-                String strVal = fieldMatcher.group(2);
-                String boolVal = fieldMatcher.group(3);
-                fields.put(key, strVal != null ? unescape(strVal) : boolVal);
-            }
-
-            if (fields.containsKey("id") && fields.containsKey("titulo")) {
-                list.add(new QuickNote(
-                        fields.get("id"),
-                        fields.get("titulo"),
-                        fields.getOrDefault("conteudo", ""),
-                        Boolean.parseBoolean(fields.getOrDefault("fixada", "false")),
-                        LocalDateTime.parse(fields.get("criadaEm"), DT_FMT),
-                        LocalDateTime.parse(fields.get("atualizadaEm"), DT_FMT)
-                ));
+        for (Map<String, Object> f : JsonFiles.readObjects(notesFile)) {
+            try {
+                list.add(fromJson(f));
+            } catch (RuntimeException e) {
+                LOG.log(System.Logger.Level.WARNING, "Nota ignorada por estar incompleta ou inválida: " + f, e);
             }
         }
         return list;
@@ -108,49 +78,44 @@ public class LocalQuickNotesStore implements QuickNotesRepository {
     }
 
     private void persistAll(List<QuickNote> notes) throws IOException {
-        StringBuilder sb = new StringBuilder("[\n");
-        for (int i = 0; i < notes.size(); i++) {
-            QuickNote n = notes.get(i);
-            sb.append("  {\n")
-                    .append("    \"id\": \"").append(escape(n.getId())).append("\",\n")
-                    .append("    \"titulo\": \"").append(escape(n.getTitulo())).append("\",\n")
-                    .append("    \"conteudo\": \"").append(escape(n.getConteudo())).append("\",\n")
-                    .append("    \"fixada\": ").append(n.isFixada()).append(",\n")
-                    .append("    \"criadaEm\": \"").append(n.getCriadaEm().format(DT_FMT)).append("\",\n")
-                    .append("    \"atualizadaEm\": \"").append(n.getAtualizadaEm().format(DT_FMT)).append("\"\n")
-                    .append("  }");
-            if (i < notes.size() - 1) sb.append(",");
-            sb.append("\n");
+        List<Map<String, Object>> objects = new ArrayList<>();
+        for (QuickNote n : notes) {
+            Map<String, Object> o = new LinkedHashMap<>();
+            o.put("id", n.getId());
+            o.put("title", n.getTitle());
+            o.put("content", n.getContent());
+            o.put("pinned", n.isPinned());
+            o.put("createdAt", n.getCreatedAt().toString());
+            o.put("updatedAt", n.getUpdatedAt().toString());
+            objects.add(o);
         }
-        sb.append("]\n");
-        writeAtomically(sb.toString());
+        JsonFiles.writeObjects(notesFile, objects);
     }
 
-    private void writeAtomically(String content) throws IOException {
-        Files.createDirectories(baseDirectory);
-        Path tmp = baseDirectory.resolve("notes.json.tmp");
-        Files.writeString(tmp, content, StandardCharsets.UTF_8);
-        try {
-            Files.move(tmp, notesFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException ex) {
-            Files.move(tmp, notesFile, StandardCopyOption.REPLACE_EXISTING);
+    private static QuickNote fromJson(Map<String, Object> f) {
+        String id = Json.string(f, "id", null);
+        String title = firstPresent(f, "title", "titulo");
+        if (id == null || title == null) {
+            throw new IllegalArgumentException("id e título são obrigatórios");
         }
+        String created = firstPresent(f, "createdAt", "criadaEm");
+        String updated = firstPresent(f, "updatedAt", "atualizadaEm");
+        LocalDateTime createdAt = created != null ? LocalDateTime.parse(created) : null;
+        LocalDateTime updatedAt = updated != null ? LocalDateTime.parse(updated) : null;
+
+        String pinnedKey = f.containsKey("pinned") ? "pinned" : "fixada";
+        return new QuickNote(
+                id,
+                title,
+                firstPresent(f, "content", "conteudo") != null ? firstPresent(f, "content", "conteudo") : "",
+                Json.bool(f, pinnedKey, false),
+                createdAt,
+                updatedAt
+        );
     }
 
-    private static String escape(String v) {
-        if (v == null) return "";
-        return v.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t");
-    }
-
-    private static String unescape(String v) {
-        return v.replace("\\t", "\t")
-                .replace("\\r", "\r")
-                .replace("\\n", "\n")
-                .replace("\\\"", "\"")
-                .replace("\\\\", "\\");
+    private static String firstPresent(Map<String, Object> f, String key, String legacyKey) {
+        String v = Json.string(f, key, null);
+        return v != null ? v : Json.string(f, legacyKey, null);
     }
 }

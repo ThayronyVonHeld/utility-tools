@@ -4,6 +4,7 @@ import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.SourceDataLine;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -37,18 +38,11 @@ public final class AlarmSound {
     public void playOnce() {
         acquire();
         try {
-            RELEASE_SCHEDULER.schedule(() -> {
-                try {
-                    release();
-                } catch (Throwable ignored) {
-                }
-            }, PLAY_ONCE_DURATION_MS, TimeUnit.MILLISECONDS);
-        } catch (Throwable e) {
+            RELEASE_SCHEDULER.schedule(this::release, PLAY_ONCE_DURATION_MS, TimeUnit.MILLISECONDS);
+        } catch (RejectedExecutionException e) {
             // Scheduler indisponível: libera na hora para não vazar o contador.
-            try {
-                release();
-            } catch (Throwable ignored) {
-            }
+            LOG.log(System.Logger.Level.WARNING, "Não foi possível agendar o fim do som", e);
+            release();
         }
     }
 

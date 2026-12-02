@@ -5,83 +5,65 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
-public class QuickNote {
+/**
+ * Nota rápida. Imutável: para alterar use {@link #edited}, que devolve uma nova instância
+ * (assim o objeto lido do repositório nunca é modificado "por fora").
+ */
+public final class QuickNote {
 
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATE_TIME_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm");
 
-    private String id;
-    private String titulo;
-    private String conteudo;
-    private boolean fixada;
-    private LocalDateTime criadaEm;
-    private LocalDateTime atualizadaEm;
-
-    public QuickNote() {
-    }
+    private final String id;
+    private final String title;
+    private final String content;
+    private final boolean pinned;
+    private final LocalDateTime createdAt;
+    private final LocalDateTime updatedAt;
 
     public QuickNote(
             String id,
-            String titulo,
-            String conteudo,
-            boolean fixada,
-            LocalDateTime criadaEm,
-            LocalDateTime atualizadaEm
+            String title,
+            String content,
+            boolean pinned,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt
     ) {
         this.id = Objects.requireNonNull(id, "id não pode ser nulo");
-        this.titulo = Objects.requireNonNull(titulo, "titulo não pode ser nulo");
-        this.conteudo = conteudo != null ? conteudo : "";
-        this.fixada = fixada;
-        this.criadaEm = criadaEm != null ? criadaEm : LocalDateTime.now();
-        this.atualizadaEm = atualizadaEm != null ? atualizadaEm : this.criadaEm;
+        this.title = Objects.requireNonNull(title, "title não pode ser nulo");
+        this.content = content != null ? content : "";
+        this.pinned = pinned;
+        this.createdAt = createdAt != null ? createdAt : LocalDateTime.now();
+        this.updatedAt = updatedAt != null ? updatedAt : this.createdAt;
+    }
+
+    /** Nova versão desta nota (mesmo id e data de criação) com os campos editados. */
+    public QuickNote edited(String newTitle, String newContent, boolean newPinned, LocalDateTime now) {
+        return new QuickNote(id, newTitle, newContent, newPinned, createdAt, now);
     }
 
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public String getTitle() {
+        return title;
     }
 
-    public String getTitulo() {
-        return titulo;
+    public String getContent() {
+        return content;
     }
 
-    public void setTitulo(String titulo) {
-        this.titulo = titulo;
+    public boolean isPinned() {
+        return pinned;
     }
 
-    public String getConteudo() {
-        return conteudo;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setConteudo(String conteudo) {
-        this.conteudo = conteudo;
-    }
-
-    public boolean isFixada() {
-        return fixada;
-    }
-
-    public void setFixada(boolean fixada) {
-        this.fixada = fixada;
-    }
-
-    public LocalDateTime getCriadaEm() {
-        return criadaEm;
-    }
-
-    public void setCriadaEm(LocalDateTime criadaEm) {
-        this.criadaEm = criadaEm;
-    }
-
-    public LocalDateTime getAtualizadaEm() {
-        return atualizadaEm;
-    }
-
-    public void setAtualizadaEm(LocalDateTime atualizadaEm) {
-        this.atualizadaEm = atualizadaEm;
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
     public String getRelativeUpdatedLabel() {
@@ -89,24 +71,21 @@ public class QuickNote {
     }
 
     public String getRelativeUpdatedLabel(LocalDate today) {
-        if (atualizadaEm == null) {
-            return "";
-        }
-        LocalDate noteDate = atualizadaEm.toLocalDate();
+        LocalDate noteDate = updatedAt.toLocalDate();
         if (noteDate.equals(today)) {
-            return "Atualizada hoje às " + atualizadaEm.format(TIME_FMT);
+            return "Atualizada hoje às " + updatedAt.format(TIME_FMT);
         }
         if (noteDate.equals(today.minusDays(1))) {
-            return "Atualizada ontem às " + atualizadaEm.format(TIME_FMT);
+            return "Atualizada ontem às " + updatedAt.format(TIME_FMT);
         }
-        return "Atualizada em " + atualizadaEm.format(DATE_TIME_FMT);
+        return "Atualizada em " + updatedAt.format(DATE_TIME_FMT);
     }
 
     public String getSnippet(int maxChars) {
-        if (conteudo == null || conteudo.isBlank()) {
+        if (content.isBlank()) {
             return "Sem conteúdo adicional.";
         }
-        String singleLine = conteudo.replaceAll("\\s+", " ").trim();
+        String singleLine = content.replaceAll("\\s+", " ").trim();
         if (singleLine.length() <= maxChars) {
             return singleLine;
         }
@@ -117,11 +96,11 @@ public class QuickNote {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof QuickNote that)) return false;
-        return Objects.equals(id, that.id);
+        return id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return id.hashCode();
     }
 }

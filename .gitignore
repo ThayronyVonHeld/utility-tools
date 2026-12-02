@@ -15,6 +15,7 @@ target/
 .idea/gitignore
 *.iws
 *.iml
+*.ipr
 .idea
 out/
 target/

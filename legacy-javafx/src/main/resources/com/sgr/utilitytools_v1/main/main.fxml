@@ -107,13 +107,13 @@
                </graphic>
             </Button>
             <Separator prefWidth="200.0" />
-            <Button alignment="BASELINE_LEFT" graphicTextGap="20.0" minHeight="-Infinity" onAction="#openIntranet" prefHeight="38.0" prefWidth="190.0" styleClass="bottonTransparent, mouse-moved" text="Intranet">
+            <Button fx:id="btnIntranet" alignment="BASELINE_LEFT" graphicTextGap="20.0" minHeight="-Infinity" onAction="#openIntranet" prefHeight="38.0" prefWidth="190.0" styleClass="bottonTransparent, mouse-moved" text="Intranet">
                <graphic>
                   <FontIcon iconColor="#464545" iconLiteral="fas-briefcase" iconSize="15" />
                </graphic>
             </Button>
             <Separator prefWidth="200.0" />
-            <Button alignment="BASELINE_LEFT" graphicTextGap="20.0" minHeight="-Infinity" onAction="#openTimeSheet" prefHeight="38.0" prefWidth="190.0" styleClass="bottonTransparent, mouse-moved" text="Folha de Ponto">
+            <Button fx:id="btnTimeSheet" alignment="BASELINE_LEFT" graphicTextGap="20.0" minHeight="-Infinity" onAction="#openTimeSheet" prefHeight="38.0" prefWidth="190.0" styleClass="bottonTransparent, mouse-moved" text="Folha de Ponto">
                <graphic>
                   <FontIcon iconColor="#464545" iconLiteral="fas-id-card" iconSize="15" />
                </graphic>

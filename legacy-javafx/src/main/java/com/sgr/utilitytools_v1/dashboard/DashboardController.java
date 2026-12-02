@@ -67,7 +67,7 @@ public class DashboardController {
     private Consumer<DashboardShortcut> navigationHandler;
 
     public DashboardController() {
-        this(new DashboardService());
+        this(DashboardService.getInstance());
     }
 
     public DashboardController(DashboardService dashboardService) {
@@ -272,9 +272,13 @@ public class DashboardController {
 
         Node content;
         try {
-            content = (pageFactory != null)
-                    ? pageFactory.createPage(shortcut)
-                    : buildPlaceholderPage(shortcut);
+            if (pageFactory != null) {
+                content = pageFactory.createPage(shortcut);
+            } else if (shortcut.targetView().isPresent()) {
+                content = Navigator.loadViewNode(shortcut.targetView().get());
+            } else {
+                content = buildPlaceholderPage(shortcut);
+            }
         } catch (Exception ex) {
             showError("Erro ao abrir " + shortcut.getTitle(), ex.getMessage());
             return;
@@ -442,7 +446,7 @@ public class DashboardController {
                 noteBox.setPadding(new Insets(12));
                 noteBox.getStyleClass().add("inner-item-box");
 
-                Label lblTitle = new Label((note.isFixada() ? "📌 " : "") + note.getTitulo());
+                Label lblTitle = new Label((note.isPinned() ? "📌 " : "") + note.getTitle());
                 lblTitle.getStyleClass().add("item-primary-text");
 
                 Label lblUpdated = new Label(note.getRelativeUpdatedLabel());

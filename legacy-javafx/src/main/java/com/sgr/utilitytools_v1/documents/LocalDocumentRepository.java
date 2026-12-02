@@ -1,11 +1,12 @@
 package com.sgr.utilitytools_v1.documents;
 
+import com.sgr.utilitytools_v1.util.AppPaths;
+import com.sgr.utilitytools_v1.util.AtomicFiles;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -27,7 +28,7 @@ public final class LocalDocumentRepository implements DocumentRepository {
     }
 
     public static Path defaultPath() {
-        return Path.of(System.getProperty("user.home"), ".utilitytools", "documents.tsv");
+        return AppPaths.resolve("documents.tsv");
     }
 
     @Override
@@ -76,19 +77,7 @@ public final class LocalDocumentRepository implements DocumentRepository {
             sb.append(format(d)).append('\n');
         }
 
-        Path parent = file.toAbsolutePath().getParent();
-        Files.createDirectories(parent);
-        Path tmp = Files.createTempFile(parent, "documents", ".tmp");
-        try {
-            Files.writeString(tmp, sb.toString(), StandardCharsets.UTF_8);
-            try {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+        AtomicFiles.writeString(file, sb.toString());
     }
 
     private static String b64(String s) {

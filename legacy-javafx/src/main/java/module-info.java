@@ -2,10 +2,8 @@ module com.sgr.utilitytools_v1 {
 
     requires javafx.controls;
     requires javafx.fxml;
-    requires javafx.media;
     requires javafx.graphics;
     requires java.desktop;
-    requires javafx.swing;
     requires org.apache.pdfbox;
 
     requires org.kordamp.ikonli.javafx;

@@ -36,18 +36,20 @@ Additionally, the application is structured into independent modules, allowing i
 
 ### Already implemented
 
-* Timer
-* Stopwatch
+* Dashboard with customizable quick-access shortcuts, upcoming agenda, active alarms and recent notes
+* Quick notes (create, edit, pin, search, delete with confirmation)
+* Clock: Timer (clock-based, mouse-wheel adjustment), Stopwatch (laps and splits) and Alarm (one-time or weekly, snooze)
+* Calendar with events, tasks and reminders (reminders fire from app start, even if the Calendar screen was never opened)
+* Password vault (local, AES-256-GCM, PBKDF2 with the iteration count stored in the file header)
+* Contacts and extensions with search
+* Documents library (PDF, DOCX, PPTX, TXT) with previews, filters and sorting
+* Notification center (toasts and sound)
 
 ### In development
 
-* Dashboard with quick access shortcuts
-* Notes system
-* Password vault
-* Technical documents center
-* Contact list with search functionality
-* Time tools (Timer, Stopwatch, Alarm)
-* Calendar-based scheduler
+* Visible notification panel / history
+* Vault: auto-lock, master password change, backup, password generator
+* Settings screen
 * Integration with external systems
 
 ---
@@ -56,17 +58,29 @@ Additionally, the application is structured into independent modules, allowing i
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/utility-tools.git
+git clone https://github.com/ThayronyVonHeld/UtilityTools_v1.git
+cd UtilityTools_v1/legacy-javafx
 
-# Open in IntelliJ IDEA
+# Run (Maven downloads JavaFX automatically)
+./mvnw clean javafx:run        # Windows: mvnw.cmd clean javafx:run
 
-# Run the main class (Main.java)
+# Tests + coverage report (target/site/jacoco/index.html)
+./mvnw verify
 ```
+
+Or open `legacy-javafx` in IntelliJ IDEA and run `com.sgr.utilitytools_v1.app.MainApp`.
 
 Requirements:
 
-* Java 17+
-* JavaFX properly configured
+* Java 21+ (JavaFX 21 comes through Maven)
+
+### Where data is stored
+
+Everything lives in a single folder, `~/.utilitytools/` (calendar, quick notes, dashboard, alarms, contacts, documents, encrypted vault and `config.properties`).
+Data from older versions kept in `~/.utility-tools/` is moved there automatically on the first run.
+
+The Intranet and Timesheet buttons ask for the address on first use and save it in `config.properties`;
+right-click the button and choose "Alterar endereço..." to change it later.
 
 ---
 

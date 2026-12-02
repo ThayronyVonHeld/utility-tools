@@ -6,52 +6,62 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 public class QuickNotesService {
 
+    private static QuickNotesService instance;
+
     private final QuickNotesRepository repository;
+    private final Supplier<LocalDateTime> clock;
 
     public QuickNotesService() {
         this(new LocalQuickNotesStore());
     }
 
     public QuickNotesService(QuickNotesRepository repository) {
-        this.repository = repository;
+        this(repository, LocalDateTime::now);
     }
 
-    public QuickNote createOrUpdate(String existingId, String titulo, String conteudo, boolean fixada) throws IOException {
-        if (titulo == null || titulo.isBlank()) {
+    /** Construtor para testes: permite injetar o relógio. */
+    QuickNotesService(QuickNotesRepository repository, Supplier<LocalDateTime> clock) {
+        this.repository = repository;
+        this.clock = clock;
+    }
+
+    /** Instância compartilhada (Dashboard e demais telas enxergam as mesmas notas). */
+    public static synchronized QuickNotesService getInstance() {
+        if (instance == null) {
+            instance = new QuickNotesService();
+        }
+        return instance;
+    }
+
+    public QuickNote createOrUpdate(String existingId, String title, String content, boolean pinned) throws IOException {
+        if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("O título da nota é obrigatório.");
         }
 
-        LocalDateTime now = LocalDateTime.now();
+        String cleanTitle = title.trim();
+        String cleanContent = content != null ? content.trim() : "";
+        LocalDateTime now = clock.get();
+
         if (existingId != null && !existingId.isBlank()) {
             QuickNote existing = repository.findById(existingId).orElse(null);
             if (existing != null) {
-                existing.setTitulo(titulo.trim());
-                existing.setConteudo(conteudo != null ? conteudo.trim() : "");
-                existing.setFixada(fixada);
-                existing.setAtualizadaEm(now);
-                return repository.save(existing);
+                return repository.save(existing.edited(cleanTitle, cleanContent, pinned, now));
             }
         }
 
-        QuickNote created = new QuickNote(
-                UUID.randomUUID().toString(),
-                titulo.trim(),
-                conteudo != null ? conteudo.trim() : "",
-                fixada,
-                now,
-                now
-        );
-        return repository.save(created);
+        return repository.save(new QuickNote(
+                UUID.randomUUID().toString(), cleanTitle, cleanContent, pinned, now, now));
     }
 
     public List<QuickNote> listAllSorted() throws IOException {
         return repository.findAll().stream()
                 .sorted(Comparator
-                        .comparing(QuickNote::isFixada).reversed()
-                        .thenComparing(QuickNote::getAtualizadaEm, Comparator.reverseOrder()))
+                        .comparing(QuickNote::isPinned).reversed()
+                        .thenComparing(QuickNote::getUpdatedAt, Comparator.reverseOrder()))
                 .toList();
     }
 
@@ -67,8 +77,8 @@ public class QuickNotesService {
         }
         String q = query.trim().toLowerCase(Locale.ROOT);
         return listAllSorted().stream()
-                .filter(n -> n.getTitulo().toLowerCase(Locale.ROOT).contains(q)
-                        || n.getConteudo().toLowerCase(Locale.ROOT).contains(q))
+                .filter(n -> n.getTitle().toLowerCase(Locale.ROOT).contains(q)
+                        || n.getContent().toLowerCase(Locale.ROOT).contains(q))
                 .toList();
     }
 
