@@ -1,89 +1,113 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Arc?>
 <?import javafx.scene.shape.Circle?>
-<?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <StackPane stylesheets="@timer.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.clock.timer.TimerController">
-   <children>
-      <AnchorPane fx:id="paneArc" minHeight="0.0" minWidth="0.0" prefHeight="439.0" prefWidth="430.0">
-         <children>
-            <Circle fx:id="bgCircle" fill="DODGERBLUE" layoutX="296.0" layoutY="167.0" radius="106.0" stroke="BLACK" styleClass="bg-circle" />
-            <Arc fx:id="bgArc" fill="DODGERBLUE" layoutX="296.0" layoutY="167.0" length="400.0" radiusX="106.0" radiusY="106.0" startAngle="93.0" stroke="BLACK" strokeLineCap="ROUND" styleClass="bg-arc" />
-            <Label fx:id="timeLabel" layoutX="224.0" layoutY="146.0" onMouseClicked="#OpenSelectTimer" prefHeight="42.0" prefWidth="144.0" text="00:00:00">
-               <font>
-                  <Font name="Arial" size="36.0" />
-               </font>
-            </Label>
-            <Button layoutX="184.0" layoutY="321.0" mnemonicParsing="false" onAction="#handlePlay" prefHeight="25.0" prefWidth="49.0" text="Start" />
-            <Button layoutX="388.0" layoutY="321.0" mnemonicParsing="false" onAction="#handleStop" text="Stop" />
-         </children>
-      </AnchorPane>
-      <AnchorPane fx:id="selectTimerPane" prefHeight="383.0" prefWidth="580.0">
-         <children>
-            <Pane layoutX="127.0" layoutY="28.0" opacity="0.8" prefHeight="306.0" prefWidth="353.0" styleClass="teste">
-               <children>
-                  <GridPane fx:id="selectorGrid" alignment="CENTER" hgap="20" layoutX="58.0" layoutY="46.0" onScroll="#onScrollSelector" prefHeight="180.0" prefWidth="237.0" vgap="10">
-                     <columnConstraints>
-                        <ColumnConstraints percentWidth="33.33" />
-                        <ColumnConstraints percentWidth="33.33" />
-                        <ColumnConstraints percentWidth="33.33" />
-                     </columnConstraints>
-                     <rowConstraints>
-                        <RowConstraints percentHeight="30" />
-                        <RowConstraints percentHeight="40" />
-                        <RowConstraints percentHeight="30" />
-                     </rowConstraints>
-                     <children>
-                        <Button onAction="#btnHmais" styleClass="botaoTransparent" GridPane.columnIndex="0" GridPane.halignment="CENTER" GridPane.rowIndex="0" GridPane.valignment="BOTTOM">
-                           <graphic>
-                              <FontIcon iconColor="#5e5e5e" iconLiteral="fas-angle-up" />
-                           </graphic>
-                        </Button>
-                        <Button onAction="#btnMmais" styleClass="botaoTransparent" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="0" GridPane.valignment="BOTTOM">
-                           <graphic>
-                              <FontIcon iconColor="#5e5e5e" iconLiteral="fas-angle-up" />
-                           </graphic>
-                        </Button>
-                        <Button onAction="#btnSmais" styleClass="botaoTransparent" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="0" GridPane.valignment="BOTTOM">
-                           <graphic>
-                              <FontIcon iconColor="#5e5e5e" iconLiteral="fas-angle-up" />
-                           </graphic>
-                        </Button>
-                        <Label fx:id="lblHoras" style="-fx-font-size: 50px;" text="00" GridPane.columnIndex="0" GridPane.halignment="CENTER" GridPane.rowIndex="1" />
-                        <Label fx:id="lblMinutos" style="-fx-font-size: 50px;" text="00" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="1" />
-                        <Label fx:id="lblSegundos" style="-fx-font-size: 50px;" text="00" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="1" />
-                        <Button onAction="#btnHmenos" styleClass="botaoTransparent" GridPane.columnIndex="0" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
-                           <graphic>
-                              <FontIcon iconColor="#5e5e5e" iconLiteral="fas-angle-down" />
-                           </graphic>
-                        </Button>
-                        <Button onAction="#btnMmenos" styleClass="botaoTransparent" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
-                           <graphic>
-                              <FontIcon iconColor="#5e5e5e" iconLiteral="fas-angle-down" />
-                           </graphic>
-                        </Button>
-                        <Button onAction="#btnSmenos" styleClass="botaoTransparent" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
-                           <graphic>
-                              <FontIcon iconColor="#5e5e5e" iconLiteral="fas-angle-down" />
-                           </graphic>
-                        </Button>
-                     </children>
-                  </GridPane>
-               </children>
-            </Pane>
-            <Button layoutX="187.0" layoutY="298.0" mnemonicParsing="false" onAction="#playTimer" prefHeight="25.0" prefWidth="62.0" text="Play" />
-            <Button layoutX="382.0" layoutY="298.0" mnemonicParsing="false" onAction="#handleReset" text="Reset" />
-         </children>
-      </AnchorPane>
-   </children>
+    <children>
+
+        <!-- Estado 1: Anel de Progresso -->
+        <VBox fx:id="paneArc" alignment="CENTER" spacing="24.0">
+            <padding>
+                <Insets bottom="24.0" left="24.0" right="24.0" top="16.0" />
+            </padding>
+            <children>
+                <StackPane>
+                    <children>
+                        <Circle fx:id="bgCircle" radius="116.0" styleClass="bg-circle" />
+                        <Arc fx:id="bgArc" length="360.0" radiusX="116.0" radiusY="116.0" startAngle="90.0" strokeLineCap="ROUND" styleClass="bg-arc" />
+                        <VBox alignment="CENTER" spacing="2.0">
+                            <Label fx:id="timeLabel" onMouseClicked="#OpenSelectTimer" styleClass="ring-time-label" text="00:00:00" />
+                            <Label styleClass="ring-hint-label" text="Clique para editar" />
+                        </VBox>
+                    </children>
+                </StackPane>
+
+                <HBox alignment="CENTER" spacing="14.0">
+                    <children>
+                        <Button mnemonicParsing="false" onAction="#handleStop" prefWidth="110.0" styleClass="secondary-button" text="Parar" />
+                        <Button mnemonicParsing="false" onAction="#handlePlay" prefWidth="125.0" styleClass="primary-button" text="Iniciar" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+
+        <!-- Estado 2: Seletor de Tempo -->
+        <VBox fx:id="selectTimerPane" alignment="CENTER" spacing="20.0">
+            <padding>
+                <Insets bottom="24.0" left="24.0" right="24.0" top="16.0" />
+            </padding>
+            <children>
+                <VBox alignment="CENTER" maxWidth="380.0" spacing="10.0" styleClass="picker-card">
+                    <padding>
+                        <Insets bottom="20.0" left="24.0" right="24.0" top="20.0" />
+                    </padding>
+                    <children>
+                        <Label styleClass="picker-title" text="DEFINIR TEMPORIZADOR" />
+
+                        <GridPane fx:id="selectorGrid" alignment="CENTER" hgap="16.0" onScroll="#onScrollSelector" vgap="6.0">
+                            <columnConstraints>
+                                <ColumnConstraints halignment="CENTER" percentWidth="33.33" />
+                                <ColumnConstraints halignment="CENTER" percentWidth="33.33" />
+                                <ColumnConstraints halignment="CENTER" percentWidth="33.33" />
+                            </columnConstraints>
+                            <rowConstraints>
+                                <RowConstraints />
+                                <RowConstraints />
+                                <RowConstraints />
+                                <RowConstraints />
+                            </rowConstraints>
+                            <children>
+                                <Label styleClass="unit-label" text="HORAS" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                <Label styleClass="unit-label" text="MINUTOS" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                                <Label styleClass="unit-label" text="SEGUNDOS" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+
+                                <Button onAction="#btnHmais" styleClass="stepper-btn" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                    <graphic><FontIcon iconLiteral="fas-chevron-up" iconSize="14" styleClass="stepper-icon" /></graphic>
+                                </Button>
+                                <Button onAction="#btnMmais" styleClass="stepper-btn" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                    <graphic><FontIcon iconLiteral="fas-chevron-up" iconSize="14" styleClass="stepper-icon" /></graphic>
+                                </Button>
+                                <Button onAction="#btnSmais" styleClass="stepper-btn" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                    <graphic><FontIcon iconLiteral="fas-chevron-up" iconSize="14" styleClass="stepper-icon" /></graphic>
+                                </Button>
+
+                                <Label fx:id="lblHoras" styleClass="digit-box" text="00" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                <Label fx:id="lblMinutos" styleClass="digit-box" text="00" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                <Label fx:id="lblSegundos" styleClass="digit-box" text="00" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+
+                                <Button onAction="#btnHmenos" styleClass="stepper-btn" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                                    <graphic><FontIcon iconLiteral="fas-chevron-down" iconSize="14" styleClass="stepper-icon" /></graphic>
+                                </Button>
+                                <Button onAction="#btnMmenos" styleClass="stepper-btn" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                    <graphic><FontIcon iconLiteral="fas-chevron-down" iconSize="14" styleClass="stepper-icon" /></graphic>
+                                </Button>
+                                <Button onAction="#btnSmenos" styleClass="stepper-btn" GridPane.columnIndex="2" GridPane.rowIndex="3">
+                                    <graphic><FontIcon iconLiteral="fas-chevron-down" iconSize="14" styleClass="stepper-icon" /></graphic>
+                                </Button>
+                            </children>
+                        </GridPane>
+                    </children>
+                </VBox>
+
+                <HBox alignment="CENTER" spacing="14.0">
+                    <children>
+                        <Button mnemonicParsing="false" onAction="#handleReset" prefWidth="110.0" styleClass="secondary-button" text="Zerar" />
+                        <Button mnemonicParsing="false" onAction="#playTimer" prefWidth="125.0" styleClass="primary-button" text="Iniciar" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+
+    </children>
 </StackPane>

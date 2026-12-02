@@ -1,0 +1,39 @@
+.clock-root {
+    -fx-background-color: #F8FAFC;
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
+}
+
+.segmented-bar {
+    -fx-background-color: #E2E8F0;
+    -fx-background-radius: 10;
+    -fx-padding: 4;
+}
+
+.segment-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #475569;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 18 7 18;
+    -fx-background-radius: 7;
+    -fx-cursor: hand;
+}
+
+.segment-icon {
+    -fx-icon-color: #64748B;
+}
+
+.segment-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.65);
+    -fx-text-fill: #0F172A;
+}
+
+.segment-btn:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #2563EB;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 6, 0, 0, 1);
+}
+
+.segment-btn:focused .segment-icon {
+    -fx-icon-color: #2563EB;
+}

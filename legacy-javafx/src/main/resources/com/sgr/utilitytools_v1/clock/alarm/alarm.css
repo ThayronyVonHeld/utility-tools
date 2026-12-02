@@ -1,46 +1,92 @@
-.layoutEditor{
--fx-background-radius: 20;
- -fx-border-radius: 20;
+.layoutEditor {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 16;
 }
 
-.colorLabel{
--fx-background-color:white;
--fx-background-radius: 10;
- -fx-border-radius: 10;
+.colorLabel {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #E2E8F0;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-text-fill: #0F172A;
+    -fx-font-weight: bold;
 }
 
-.bottontransparent{
- -fx-background-color: transparent;
+.bottontransparent {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
 }
 
-.bottonCircle{
--fx-background-radius: 360;
-
-
+.bottontransparent:hover {
+    -fx-background-color: #F1F5F9;
 }
 
-.bottonCircle:selected{
--fx-background-color: #0949b9;
--fx-text-fill: white;
+.bottonCircle {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #475569;
+    -fx-font-weight: bold;
+    -fx-background-radius: 360;
+    -fx-cursor: hand;
 }
 
-.alarm-item{
--fx-border-color: transparent transparent #d9d9d9 transparent;
+.bottonCircle:selected {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
 }
 
-/* Interruptor (liga/desliga): o círculo branco do gráfico anda para a direita quando selecionado */
-.switch{
--fx-background-color: #b8b8b8;
--fx-background-radius: 14;
--fx-min-width: 46;
--fx-pref-width: 46;
--fx-pref-height: 26;
--fx-padding: 0 3 0 3;
--fx-alignment: center-left;
--fx-cursor: hand;
+.alarm-item {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 12;
 }
 
-.switch:selected{
--fx-background-color: #0949b9;
--fx-alignment: center-right;
+.list-view {
+    -fx-background-color: transparent;
+    -fx-padding: 4;
+}
+
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 5 0 5 0;
+}
+
+.switch {
+    -fx-background-color: #CBD5E1;
+    -fx-background-radius: 14;
+    -fx-min-width: 46;
+    -fx-pref-width: 46;
+    -fx-pref-height: 26;
+    -fx-padding: 0 3 0 3;
+    -fx-alignment: center-left;
+    -fx-cursor: hand;
+}
+
+.switch:selected {
+    -fx-background-color: #2563EB;
+    -fx-alignment: center-right;
+}
+
+.button {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #1D4ED8;
+}
+
+.text-field {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 6 10 6 10;
 }

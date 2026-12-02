@@ -9,13 +9,14 @@ import javafx.scene.control.Label;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.shape.Arc;
 
 public class TimerController {
     @FXML private Arc bgArc;
     @FXML private Label timeLabel;
-    @FXML private AnchorPane selectTimerPane;
-    @FXML private AnchorPane paneArc;
+    @FXML private VBox selectTimerPane;
+    @FXML private VBox paneArc;
     @FXML private Label lblHoras;
     @FXML private Label lblMinutos;
     @FXML private Label lblSegundos;
