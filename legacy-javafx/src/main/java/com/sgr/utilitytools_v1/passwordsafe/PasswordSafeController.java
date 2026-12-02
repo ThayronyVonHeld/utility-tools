@@ -15,6 +15,7 @@ import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 
 import java.io.IOException;
@@ -30,8 +31,8 @@ public class PasswordSafeController implements Initializable {
     private static final int MIN_MASTER_LENGTH = 8;
     private static final double CLIPBOARD_CLEAR_SECONDS = 30;
 
-    @FXML private AnchorPane loginPane;
-    @FXML private AnchorPane vaultPane;
+    @FXML private StackPane loginPane;
+    @FXML private StackPane vaultPane;
     @FXML private Pane addPane;
     @FXML private ListView<PasswordSafe> listaSenhas;
     @FXML private Label lblLoginTitle;

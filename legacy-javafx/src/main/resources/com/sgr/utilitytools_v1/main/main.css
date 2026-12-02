@@ -1,30 +1,155 @@
-.bottonTransparent{
-   -fx-background-color: transparent;
+.app-shell {
+    -fx-background-color: #F8FAFC;
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
+    -fx-font-size: 13px;
+}
+
+/* Barra Superior */
+.top-bar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E2E8F0 transparent;
+    -fx-border-width: 1;
+}
+
+.brand-badge {
+    -fx-background-color: #101B35;
+    -fx-text-fill: #FACC15;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 3 7 3 7;
+    -fx-background-radius: 6;
+}
+
+.brand-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.brand-tag {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #64748B;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 7 2 7;
+    -fx-background-radius: 4;
+}
+
+.icon-nav-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 7 9 7 9;
     -fx-cursor: hand;
 }
 
-.mouse-moved:hover{
-    -fx-background-color: #51a5ec;
+.icon-nav-btn:hover {
+    -fx-background-color: #F1F5F9;
 }
 
-.barraLateral-background{
-    -fx-background-color:#ADD8E6; /* Light Blue */
+/* Botões da Janela */
+.window-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-pref-width: 30;
+    -fx-pref-height: 28;
+    -fx-cursor: hand;
 }
 
-.mouse-movedclose:hover{
-    -fx-background-color: red;
-}
-.mouse-movedGeneral:hover{
-    -fx-background-color: lightgray;
+.window-icon {
+    -fx-icon-color: #475569;
 }
 
+.window-btn-neutral:hover {
+    -fx-background-color: #F1F5F9;
+}
+
+.window-btn-close:hover {
+    -fx-background-color: #EF4444;
+}
+
+.window-btn-close:hover .window-icon {
+    -fx-icon-color: #FFFFFF;
+}
+
+/* Sidebar */
 .side-bar {
-    -fx-background-color:#ADD8E6;
-    -fx-background-radius: 20;
-    -fx-border-radius: 20;
-    -fx-padding: 8 15 8 15;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent #E2E8F0 transparent transparent;
+    -fx-border-width: 1;
 }
-.top-bar{
-    -fx-background-color:#ADD8E6;
-    -fx-background-radius: 30;
+
+.sidebar-section-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #94A3B8;
+    -fx-padding: 4 10 2 10;
+}
+
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-text-fill: #334155;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.nav-icon {
+    -fx-icon-color: #64748B;
+}
+
+.nav-item:hover {
+    -fx-background-color: #EFF6FF;
+    -fx-text-fill: #1D4ED8;
+}
+
+.nav-item:hover .nav-icon {
+    -fx-icon-color: #2563EB;
+}
+
+.nav-item:pressed {
+    -fx-background-color: #DBEAFE;
+}
+
+.sidebar-divider .line {
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 0.5 0 0 0;
+}
+
+.content-viewport {
+    -fx-background-color: #F8FAFC;
+}
+
+.placeholder-text {
+    -fx-font-size: 16px;
+    -fx-text-fill: #94A3B8;
+}
+
+/* Scrollbars Globais Minimalistas */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8;
+    -fx-pref-height: 8;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #CBD5E1;
+    -fx-background-radius: 99;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #94A3B8;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+    -fx-opacity: 0;
 }
