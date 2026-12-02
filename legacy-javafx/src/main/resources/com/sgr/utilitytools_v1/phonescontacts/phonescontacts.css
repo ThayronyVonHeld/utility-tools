@@ -1,194 +1,116 @@
 .root {
-    -fx-background-color: #F4F6F9;
-    -fx-font-family: "Segoe UI";
+    -fx-background-color: #F8FAFC;
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
     -fx-font-size: 13px;
 }
 
-/* ==============================
-   LABELS
-============================== */
-
-.label {
-    -fx-text-fill: #2D3748;
+.header {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E2E8F0 transparent;
+    -fx-border-width: 1;
 }
 
 .title {
-    -fx-font-size: 22px;
+    -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1F2937;
+    -fx-text-fill: #0F172A;
+}
+
+.muted-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
 }
 
 .subtitle {
-    -fx-font-size: 18px;
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
-    -fx-text-fill: #2D3748;
+    -fx-text-fill: #0F172A;
 }
-/* ==============================
-   BOTÕES
-============================== */
 
-.button {
-    -fx-background-color: white;
-    -fx-border-color: #D5DCE5;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-padding: 8 18;
-    -fx-cursor: hand;
+.field-label {
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
+    -fx-text-fill: #334155;
 }
-
-.button:hover {
-    -fx-background-color: #EEF3F8;
-}
-
-.button:pressed {
-    -fx-background-color: #DCE7F5;
-}
-
-/* Botão principal */
 
 .primary-button {
-    -fx-background-color: #2196F3;
-    -fx-text-fill: white;
-    -fx-border-color: transparent;
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
 }
 
 .primary-button:hover {
-    -fx-background-color: #1976D2;
+    -fx-background-color: #1D4ED8;
 }
 
-/* Botão sucesso */
-
-.success-button {
-    -fx-background-color: #43A047;
-    -fx-text-fill: white;
-    -fx-border-color: transparent;
-}
-
-.success-button:hover {
-    -fx-background-color: #2E7D32;
-}
-
-/* ==============================
-   TEXTFIELD
-============================== */
-
-.text-field {
-    -fx-background-color: white;
-    -fx-border-color: #D5DCE5;
+.secondary-button {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
-    -fx-padding: 8;
+    -fx-text-fill: #334155;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
 }
 
-.text-field:focused {
-    -fx-border-color: #2196F3;
+.secondary-button:hover {
+    -fx-background-color: #F1F5F9;
 }
 
-/* ==============================
-   CHOICE BOX
-============================== */
-
+.text-field,
 .choice-box {
-    -fx-background-color: white;
-    -fx-border-color: #D5DCE5;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
+    -fx-padding: 4 10 4 10;
 }
 
+.text-field:focused,
 .choice-box:hover {
-    -fx-border-color: #2196F3;
+    -fx-border-color: #2563EB;
 }
-
-/* ==============================
-   LIST VIEW
-============================== */
 
 .list-view {
-    -fx-background-color: white;
-    -fx-border-color: #D5DCE5;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-    -fx-padding: 8;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 6;
 }
 
 .list-cell {
-    -fx-background-color: white;
-    -fx-padding: 12;
-    -fx-border-color: transparent transparent #ECECEC transparent;
+    -fx-background-color: transparent;
+    -fx-padding: 12 14 12 14;
+    -fx-border-color: transparent transparent #F1F5F9 transparent;
+    -fx-text-fill: #1E293B;
 }
 
 .list-cell:hover {
-    -fx-background-color: #EEF5FF;
+    -fx-background-color: #F8FAFC;
+    -fx-background-radius: 8;
 }
 
 .list-cell:selected {
-    -fx-background-color: #D6E9FF;
-    -fx-text-fill: black;
+    -fx-background-color: #EFF6FF;
+    -fx-text-fill: #1D4ED8;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
 }
-
-/* ==============================
-   HEADER
-============================== */
-
-.header {
-    -fx-background-color: white;
-    -fx-border-color: transparent transparent #E5E7EB transparent;
-    -fx-padding: 20;
-}
-
-/* ==============================
-   CARD
-============================== */
-
-.card {
-    -fx-background-color: white;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
-    -fx-border-color: #E5E7EB;
-    -fx-effect: dropshadow(gaussian,
-            rgba(0,0,0,0.08),
-            10,
-            0.2,
-            0,
-            2);
-}
-
-/* ==============================
-   MODAL
-============================== */
 
 .modal-background {
-    -fx-background-color: rgba(0,0,0,0.30);
+    -fx-background-color: rgba(15, 23, 42, 0.42);
 }
 
 .modal-card {
-    -fx-background-color: white;
-    -fx-background-radius: 15;
-    -fx-border-radius: 15;
-    -fx-padding: 25;
-    -fx-effect: dropshadow(gaussian,
-            rgba(0,0,0,0.25),
-            20,
-            0.25,
-            0,
-            5);
-}
-
-/* ==============================
-   SCROLL BAR
-============================== */
-
-.scroll-bar:vertical,
-.scroll-bar:horizontal {
-    -fx-background-color: transparent;
-}
-
-.scroll-bar .thumb {
-    -fx-background-color: #C7CDD4;
-    -fx-background-radius: 20;
-}
-
-.scroll-bar .thumb:hover {
-    -fx-background-color: #AAB2BC;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 14;
+    -fx-padding: 24;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.2), 24, 0, 0, 8);
 }

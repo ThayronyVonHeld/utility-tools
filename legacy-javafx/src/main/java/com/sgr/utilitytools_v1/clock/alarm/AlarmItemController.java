@@ -5,6 +5,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -14,7 +15,7 @@ import java.util.function.Consumer;
 /** Uma linha da lista de alarmes. */
 public class AlarmItemController {
 
-    @FXML private AnchorPane itemRoot;
+    @FXML private HBox itemRoot;
     @FXML private Label lblTime;
     @FXML private Label lblName;
     @FXML private Label lblInfo;
@@ -29,7 +30,7 @@ public class AlarmItemController {
         toggle.setOnMouseClicked(MouseEvent::consume);
     }
 
-    public AnchorPane getRoot() {
+    public HBox getRoot() {
         return itemRoot;
     }
 

@@ -6,121 +6,118 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
-<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="440.0" prefWidth="309.0" stylesheets="@alarm.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.clock.alarm.AlarmEditorController">
-   <children>
-      <AnchorPane prefHeight="440.0" prefWidth="309.0" styleClass="layoutEditor">
-         <children>
-            <Label fx:id="lblTitle" layoutX="27.0" layoutY="14.0" text="Novo Alarme">
-               <font>
-                  <Font name="System Bold" size="18.0" />
-               </font>
-            </Label>
-            <Button fx:id="btnDelete" layoutX="255.0" layoutY="12.0" mnemonicParsing="false" onAction="#delete" styleClass="bottontransparent">
-               <graphic>
-                  <FontIcon iconColor="RED" iconLiteral="fas-trash" iconSize="18" />
-               </graphic>
-            </Button>
-            <HBox alignment="CENTER" layoutX="27.0" layoutY="50.0" prefWidth="255.0" spacing="6.0">
-               <children>
-                  <VBox fx:id="hourBox" alignment="CENTER" prefWidth="100.0">
-                     <children>
-                        <Button mnemonicParsing="false" onAction="#hourUp" styleClass="bottontransparent">
-                           <graphic>
-                              <FontIcon iconLiteral="fas-angle-up" />
-                           </graphic>
+<StackPane maxHeight="-Infinity" maxWidth="-Infinity" prefWidth="360.0" styleClass="editor-wrapper" stylesheets="@alarm.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.clock.alarm.AlarmEditorController">
+    <children>
+        <VBox spacing="16.0" styleClass="layoutEditor">
+            <padding>
+                <Insets bottom="22.0" left="24.0" right="24.0" top="20.0" />
+            </padding>
+            <children>
+                <!-- Topo -->
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <children>
+                        <Label fx:id="lblTitle" styleClass="editor-title" text="Novo Alarme" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnDelete" mnemonicParsing="false" onAction="#delete" styleClass="danger-icon-btn">
+                            <graphic>
+                                <FontIcon iconLiteral="fas-trash-alt" iconSize="15" styleClass="danger-icon" />
+                            </graphic>
                         </Button>
-                        <Label fx:id="lblHour" alignment="CENTER" prefHeight="74.0" prefWidth="95.0" styleClass="colorLabel" text="00">
-                           <font>
-                              <Font size="50.0" />
-                           </font>
-                        </Label>
-                        <Button mnemonicParsing="false" onAction="#hourDown" styleClass="bottontransparent">
-                           <graphic>
-                              <FontIcon iconLiteral="fas-angle-down" />
-                           </graphic>
-                        </Button>
-                     </children>
-                  </VBox>
-                  <Label text=":">
-                     <font>
-                        <Font size="40.0" />
-                     </font>
-                  </Label>
-                  <VBox fx:id="minuteBox" alignment="CENTER" prefWidth="100.0">
-                     <children>
-                        <Button mnemonicParsing="false" onAction="#minuteUp" styleClass="bottontransparent">
-                           <graphic>
-                              <FontIcon iconLiteral="fas-angle-up" />
-                           </graphic>
-                        </Button>
-                        <Label fx:id="lblMinute" alignment="CENTER" prefHeight="74.0" prefWidth="95.0" styleClass="colorLabel" text="00">
-                           <font>
-                              <Font size="50.0" />
-                           </font>
-                        </Label>
-                        <Button mnemonicParsing="false" onAction="#minuteDown" styleClass="bottontransparent">
-                           <graphic>
-                              <FontIcon iconLiteral="fas-angle-down" />
-                           </graphic>
-                        </Button>
-                     </children>
-                  </VBox>
-               </children>
-            </HBox>
-            <Label layoutX="27.0" layoutY="188.0" style="-fx-text-fill: #8a8a8a; -fx-font-size: 10px;" text="Dica: use a roda do mouse sobre a hora ou o minuto" />
-            <Label fx:id="lblPreview" layoutX="27.0" layoutY="208.0" style="-fx-font-weight: bold;" text="Toca em ..." />
-            <TextField fx:id="txtLabel" layoutX="27.0" layoutY="238.0" prefHeight="25.0" prefWidth="255.0" promptText="Nome do alarme (opcional)" />
-            <CheckBox fx:id="chkRepeat" layoutX="27.0" layoutY="280.0" mnemonicParsing="false" text="Repetir Alarme" />
-            <HBox fx:id="daysBox" alignment="CENTER" layoutX="7.0" layoutY="306.0" prefHeight="45.0" prefWidth="297.0" spacing="5.0">
-               <children>
-                  <ToggleButton mnemonicParsing="false" prefHeight="32.0" prefWidth="35.0" styleClass="bottonCircle" text="Dom">
-                     <font>
-                        <Font name="Arial" size="9.0" />
-                     </font>
-                  </ToggleButton>
-                  <ToggleButton mnemonicParsing="false" prefHeight="32.0" prefWidth="35.0" styleClass="bottonCircle" text="Seg">
-                     <font>
-                        <Font name="Arial" size="9.0" />
-                     </font>
-                  </ToggleButton>
-                  <ToggleButton mnemonicParsing="false" prefHeight="32.0" prefWidth="35.0" styleClass="bottonCircle" text="Ter">
-                     <font>
-                        <Font name="Arial" size="9.0" />
-                     </font>
-                  </ToggleButton>
-                  <ToggleButton mnemonicParsing="false" prefHeight="32.0" prefWidth="35.0" styleClass="bottonCircle" text="Qua">
-                     <font>
-                        <Font name="Arial" size="9.0" />
-                     </font>
-                  </ToggleButton>
-                  <ToggleButton mnemonicParsing="false" prefHeight="32.0" prefWidth="35.0" styleClass="bottonCircle" text="Qui">
-                     <font>
-                        <Font name="Arial" size="9.0" />
-                     </font>
-                  </ToggleButton>
-                  <ToggleButton mnemonicParsing="false" prefHeight="32.0" prefWidth="35.0" styleClass="bottonCircle" text="Sex">
-                     <font>
-                        <Font name="Arial" size="9.0" />
-                     </font>
-                  </ToggleButton>
-                  <ToggleButton mnemonicParsing="false" prefHeight="32.0" prefWidth="35.0" styleClass="bottonCircle" text="Sáb">
-                     <font>
-                        <Font name="Arial" size="9.0" />
-                     </font>
-                  </ToggleButton>
-               </children>
-            </HBox>
-            <Label fx:id="lblErro" layoutX="27.0" layoutY="356.0" style="-fx-text-fill: #c0392b;" />
-            <Button layoutX="52.0" layoutY="392.0" mnemonicParsing="false" onAction="#cancel" prefWidth="90.0" text="Cancelar" />
-            <Button defaultButton="true" layoutX="167.0" layoutY="392.0" mnemonicParsing="false" onAction="#save" prefWidth="90.0" text="Salvar" />
-         </children>
-      </AnchorPane>
-   </children>
+                    </children>
+                </HBox>
+
+                <!-- Seletor de Hora e Minuto -->
+                <VBox alignment="CENTER" spacing="6.0" styleClass="time-picker-panel">
+                    <padding>
+                        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+                    </padding>
+                    <children>
+                        <HBox alignment="CENTER" spacing="10.0">
+                            <children>
+                                <VBox fx:id="hourBox" alignment="CENTER" spacing="4.0">
+                                    <children>
+                                        <Button mnemonicParsing="false" onAction="#hourUp" styleClass="bottontransparent">
+                                            <graphic>
+                                                <FontIcon iconLiteral="fas-chevron-up" iconSize="13" styleClass="stepper-icon" />
+                                            </graphic>
+                                        </Button>
+                                        <Label fx:id="lblHour" alignment="CENTER" prefHeight="68.0" prefWidth="88.0" styleClass="colorLabel" text="00" />
+                                        <Button mnemonicParsing="false" onAction="#hourDown" styleClass="bottontransparent">
+                                            <graphic>
+                                                <FontIcon iconLiteral="fas-chevron-down" iconSize="13" styleClass="stepper-icon" />
+                                            </graphic>
+                                        </Button>
+                                    </children>
+                                </VBox>
+
+                                <Label styleClass="time-colon" text=":" />
+
+                                <VBox fx:id="minuteBox" alignment="CENTER" spacing="4.0">
+                                    <children>
+                                        <Button mnemonicParsing="false" onAction="#minuteUp" styleClass="bottontransparent">
+                                            <graphic>
+                                                <FontIcon iconLiteral="fas-chevron-up" iconSize="13" styleClass="stepper-icon" />
+                                            </graphic>
+                                        </Button>
+                                        <Label fx:id="lblMinute" alignment="CENTER" prefHeight="68.0" prefWidth="88.0" styleClass="colorLabel" text="00" />
+                                        <Button mnemonicParsing="false" onAction="#minuteDown" styleClass="bottontransparent">
+                                            <graphic>
+                                                <FontIcon iconLiteral="fas-chevron-down" iconSize="13" styleClass="stepper-icon" />
+                                            </graphic>
+                                        </Button>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+
+                        <Label styleClass="hint-text" text="Use o scroll do mouse sobre os dígitos para ajustar" />
+                        <Label fx:id="lblPreview" styleClass="preview-pill" text="Toca em ..." />
+                    </children>
+                </VBox>
+
+                <!-- Descrição -->
+                <VBox spacing="5.0">
+                    <children>
+                        <Label styleClass="field-label" text="Descrição" />
+                        <TextField fx:id="txtLabel" promptText="Ex: Troca de turno, Backup..." styleClass="modern-input" />
+                    </children>
+                </VBox>
+
+                <!-- Repetição -->
+                <VBox spacing="10.0">
+                    <children>
+                        <CheckBox fx:id="chkRepeat" mnemonicParsing="false" styleClass="modern-checkbox" text="Repetir nos dias selecionados" />
+
+                        <HBox fx:id="daysBox" alignment="CENTER" spacing="6.0">
+                            <children>
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Dom" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Seg" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Ter" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Qua" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Qui" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Sex" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Sáb" />
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+                <Label fx:id="lblErro" styleClass="error-label" wrapText="true" />
+
+                <!-- Ações -->
+                <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                    <children>
+                        <Button mnemonicParsing="false" onAction="#cancel" styleClass="secondary-button" text="Cancelar" />
+                        <Button defaultButton="true" mnemonicParsing="false" onAction="#save" styleClass="primary-button" text="Salvar Alarme" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
 </StackPane>

@@ -1,40 +1,28 @@
-.layoutEditor {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 16;
-    -fx-border-color: #E2E8F0;
-    -fx-border-radius: 16;
-}
-
-.colorLabel {
-    -fx-background-color: #F8FAFC;
-    -fx-border-color: #E2E8F0;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
-    -fx-text-fill: #0F172A;
-    -fx-font-weight: bold;
-}
-
-.bottontransparent {
+.alarm-view-root {
     -fx-background-color: transparent;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
 }
 
-.bottontransparent:hover {
-    -fx-background-color: #F1F5F9;
-}
-
-.bottonCircle {
-    -fx-background-color: #F1F5F9;
-    -fx-text-fill: #475569;
+.page-title {
+    -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-background-radius: 360;
-    -fx-cursor: hand;
+    -fx-text-fill: #0F172A;
 }
 
-.bottonCircle:selected {
-    -fx-background-color: #2563EB;
-    -fx-text-fill: #FFFFFF;
+.page-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+/* Lista e Cards de Alarme */
+.alarm-list {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.alarm-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 5 0 5 0;
 }
 
 .alarm-item {
@@ -42,18 +30,37 @@
     -fx-background-radius: 12;
     -fx-border-color: #E2E8F0;
     -fx-border-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.03), 6, 0, 0, 2);
 }
 
-.list-view {
-    -fx-background-color: transparent;
-    -fx-padding: 4;
+.alarm-item:hover {
+    -fx-border-color: #CBD5E1;
 }
 
-.list-cell {
-    -fx-background-color: transparent;
-    -fx-padding: 5 0 5 0;
+.alarm-item-time {
+    -fx-font-family: "Consolas", "Segoe UI", monospace;
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
 }
 
+.alarm-item-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+}
+
+.alarm-item-dot {
+    -fx-font-size: 12px;
+    -fx-text-fill: #CBD5E1;
+}
+
+.alarm-item-info {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+/* Switch (Toggle) */
 .switch {
     -fx-background-color: #CBD5E1;
     -fx-background-radius: 14;
@@ -70,23 +77,166 @@
     -fx-alignment: center-right;
 }
 
-.button {
-    -fx-background-color: #2563EB;
-    -fx-text-fill: #FFFFFF;
+/* Editor de Alarme */
+.layoutEditor {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.14), 20, 0, 0, 6);
+}
+
+.editor-title {
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
-    -fx-background-radius: 8;
-    -fx-padding: 7 14 7 14;
-    -fx-cursor: hand;
+    -fx-text-fill: #0F172A;
 }
 
-.button:hover {
-    -fx-background-color: #1D4ED8;
+.time-picker-panel {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
 }
 
-.text-field {
+.colorLabel {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-font-family: "Consolas", "Segoe UI", monospace;
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.time-colon {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #94A3B8;
+}
+
+.hint-text {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #94A3B8;
+}
+
+.preview-pill {
+    -fx-background-color: #EFF6FF;
+    -fx-text-fill: #1D4ED8;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 99;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+}
+
+.modern-input {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #CBD5E1;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
-    -fx-padding: 6 10 6 10;
+    -fx-padding: 8 12 8 12;
+    -fx-font-size: 13px;
+}
+
+.modern-input:focused {
+    -fx-border-color: #2563EB;
+}
+
+.modern-checkbox {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+}
+
+.bottonCircle {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #475569;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+    -fx-cursor: hand;
+}
+
+.bottonCircle:hover {
+    -fx-background-color: #E2E8F0;
+}
+
+.bottonCircle:selected {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Botões */
+.bottontransparent {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 4 14 4 14;
+    -fx-cursor: hand;
+}
+
+.bottontransparent:hover {
+    -fx-background-color: #E2E8F0;
+}
+
+.stepper-icon {
+    -fx-icon-color: #64748B;
+}
+
+.danger-icon-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 6 8 6 8;
+    -fx-cursor: hand;
+}
+
+.danger-icon-btn:hover {
+    -fx-background-color: #FEF2F2;
+}
+
+.danger-icon {
+    -fx-icon-color: #DC2626;
+}
+
+.primary-button {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #1D4ED8;
+}
+
+.btn-icon-white {
+    -fx-icon-color: #FFFFFF;
+}
+
+.secondary-button {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #334155;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #F1F5F9;
+}
+
+.error-label {
+    -fx-text-fill: #DC2626;
+    -fx-font-size: 12px;
 }

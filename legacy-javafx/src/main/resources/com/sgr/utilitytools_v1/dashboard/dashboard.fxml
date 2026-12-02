@@ -9,120 +9,105 @@
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<StackPane
-        fx:id="paneDashboard"
-        styleClass="dashboard-scroll"
-        stylesheets="@dashboard.css"
-        xmlns="http://javafx.com/javafx/21"
-        xmlns:fx="http://javafx.com/fxml/1"
-        fx:controller="com.sgr.utilitytools_v1.dashboard.DashboardController">
+<StackPane fx:id="paneDashboard"
+           styleClass="dashboard-scroll"
+           stylesheets="@dashboard.css"
+           xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.sgr.utilitytools_v1.dashboard.DashboardController">
 
-    <ScrollPane >
-
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="dashboard-scroll">
         <content>
-            <VBox spacing="20.0" styleClass="dashboard-root">
+            <VBox spacing="22.0" styleClass="dashboard-root">
                 <padding>
-                    <Insets top="20.0" right="22.0" bottom="24.0" left="22.0"/>
+                    <Insets bottom="26.0" left="24.0" right="24.0" top="20.0" />
                 </padding>
 
                 <!-- Cabeçalho -->
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
                     <VBox spacing="2.0">
-                        <Label fx:id="lblGreeting" text="Central Técnica" styleClass="page-title"/>
-                        <Label fx:id="lblTodayDate" text="" styleClass="page-subtitle"/>
+                        <Label fx:id="lblGreeting" styleClass="page-title" text="Central Técnica" />
+                        <Label fx:id="lblTodayDate" styleClass="page-subtitle" text="" />
                     </VBox>
-                    <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="↻ Atualizar" onAction="#refreshDashboard" styleClass="secondary-button"/>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button onAction="#refreshDashboard" styleClass="secondary-button" text="↻ Atualizar" />
                 </HBox>
 
                 <!-- 1. Atalhos Rápidos Personalizáveis -->
                 <VBox spacing="10.0">
                     <HBox alignment="CENTER_LEFT" spacing="8.0">
-                        <Label text="Atalhos rápidos" styleClass="section-title"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Button text="⚙ Personalizar" onAction="#handleCustomizeShortcuts" styleClass="ghost-button"/>
+                        <Label styleClass="section-title" text="ATALHOS RÁPIDOS" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button onAction="#handleCustomizeShortcuts" styleClass="ghost-button" text="⚙ Personalizar" />
                     </HBox>
 
-                    <FlowPane fx:id="shortcutsContainer"
-                              hgap="12.0"
-                              vgap="12.0"
-                              prefWrapLength="920.0"/>
+                    <FlowPane fx:id="shortcutsContainer" hgap="12.0" vgap="12.0" />
                 </VBox>
 
                 <!-- 2, 3 e 4. Grade Principal de Cards -->
                 <GridPane hgap="16.0" vgap="16.0">
                     <columnConstraints>
-                        <ColumnConstraints percentWidth="34.0" hgrow="ALWAYS"/>
-                        <ColumnConstraints percentWidth="33.0" hgrow="ALWAYS"/>
-                        <ColumnConstraints percentWidth="33.0" hgrow="ALWAYS"/>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="34.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33.0" />
                     </columnConstraints>
                     <rowConstraints>
-                        <RowConstraints vgrow="ALWAYS"/>
+                        <RowConstraints vgrow="ALWAYS" />
                     </rowConstraints>
 
-                    <!-- Card 2: Próximos Eventos (Agenda) -->
-                    <VBox spacing="12.0" styleClass="dashboard-card" GridPane.columnIndex="0">
+                    <!-- Card 2: Próximos Eventos -->
+                    <VBox spacing="14.0" styleClass="dashboard-card" GridPane.columnIndex="0">
                         <HBox alignment="CENTER_LEFT" spacing="8.0">
-                            <Label text="Próximos eventos" styleClass="card-header-title"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="Agenda" styleClass="header-pill-neutral"/>
+                            <Label styleClass="card-header-title" text="Próximos eventos" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label styleClass="header-pill-neutral" text="Agenda" />
                         </HBox>
 
-                        <VBox fx:id="upcomingEventsList" spacing="10.0" VBox.vgrow="ALWAYS"/>
+                        <VBox fx:id="upcomingEventsList" spacing="10.0" VBox.vgrow="ALWAYS" />
 
                         <HBox alignment="CENTER_LEFT">
-                            <Hyperlink text="Ver agenda completa →"
-                                       onAction="#handleOpenFullAgenda"
-                                       styleClass="card-action-link"/>
+                            <Hyperlink onAction="#handleOpenFullAgenda" styleClass="card-action-link" text="Ver agenda completa →" />
                         </HBox>
                     </VBox>
 
                     <!-- Card 3: Alarmes Ativos -->
-                    <VBox spacing="12.0" styleClass="dashboard-card" GridPane.columnIndex="1">
+                    <VBox spacing="14.0" styleClass="dashboard-card" GridPane.columnIndex="1">
                         <HBox alignment="CENTER_LEFT" spacing="8.0">
-                            <Label text="Alarmes ativos" styleClass="card-header-title"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="lblActiveAlarmsBadge" text="0 ativos" styleClass="header-pill-active"/>
+                            <Label styleClass="card-header-title" text="Alarmes ativos" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="lblActiveAlarmsBadge" styleClass="header-pill-active" text="0 ativos" />
                         </HBox>
 
-                        <VBox fx:id="activeAlarmsList" spacing="10.0" VBox.vgrow="ALWAYS"/>
+                        <VBox fx:id="activeAlarmsList" spacing="10.0" VBox.vgrow="ALWAYS" />
 
                         <HBox alignment="CENTER_LEFT">
-                            <Hyperlink text="Gerenciar alarmes →"
-                                       onAction="#handleManageAlarms"
-                                       styleClass="card-action-link"/>
+                            <Hyperlink onAction="#handleManageAlarms" styleClass="card-action-link" text="Gerenciar alarmes →" />
                         </HBox>
                     </VBox>
 
                     <!-- Card 4: Notas Rápidas -->
-                    <VBox spacing="12.0" styleClass="dashboard-card" GridPane.columnIndex="2">
+                    <VBox spacing="14.0" styleClass="dashboard-card" GridPane.columnIndex="2">
                         <HBox alignment="CENTER_LEFT" spacing="8.0">
-                            <Label text="Notas rápidas" styleClass="card-header-title"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="Notas recentes" styleClass="header-pill-neutral"/>
+                            <Label styleClass="card-header-title" text="Notas rápidas" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label styleClass="header-pill-neutral" text="Recentes" />
                         </HBox>
 
-                        <VBox fx:id="recentNotesList" spacing="10.0" VBox.vgrow="ALWAYS"/>
+                        <VBox fx:id="recentNotesList" spacing="10.0" VBox.vgrow="ALWAYS" />
 
                         <HBox alignment="CENTER_LEFT" spacing="6.0">
-                            <Hyperlink text="+ Nova nota"
-                                       onAction="#handleNewQuickNote"
-                                       styleClass="card-action-link"/>
-                            <Label text="·" styleClass="muted-text"/>
-                            <Hyperlink text="Ver todas →"
-                                       onAction="#handleOpenAllNotes"
-                                       styleClass="card-action-link"/>
+                            <Hyperlink onAction="#handleNewQuickNote" styleClass="card-action-link" text="+ Nova nota" />
+                            <Label styleClass="muted-text" text="·" />
+                            <Hyperlink onAction="#handleOpenAllNotes" styleClass="card-action-link" text="Ver todas →" />
                         </HBox>
                     </VBox>
                 </GridPane>
             </VBox>
         </content>
-
     </ScrollPane>
 </StackPane>

@@ -1,24 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ToggleButton?>
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane fx:id="itemRoot" prefHeight="100.0" prefWidth="520.0" styleClass="alarm-item" stylesheets="@alarm.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.clock.alarm.AlarmItemController">
-   <children>
-      <Label fx:id="lblTime" layoutX="16.0" layoutY="4.0" text="00:00">
-         <font>
-            <Font size="35.0" />
-         </font>
-      </Label>
-      <Label fx:id="lblName" layoutX="18.0" layoutY="54.0" text="Alarme" />
-      <Label fx:id="lblInfo" layoutX="18.0" layoutY="74.0" style="-fx-text-fill: #6b6b6b;" text="Toca em ..." />
-      <ToggleButton fx:id="toggle" mnemonicParsing="false" onAction="#onToggle" styleClass="switch" AnchorPane.rightAnchor="16.0" AnchorPane.topAnchor="32.0">
-         <graphic>
-            <Circle fill="WHITE" radius="10.0" />
-         </graphic>
-      </ToggleButton>
-   </children>
-</AnchorPane>
+<HBox fx:id="itemRoot" alignment="CENTER_LEFT" minHeight="86.0" spacing="16.0" styleClass="alarm-item" stylesheets="@alarm.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.clock.alarm.AlarmItemController">
+    <padding>
+        <Insets bottom="14.0" left="20.0" right="20.0" top="14.0" />
+    </padding>
+    <children>
+        <VBox alignment="CENTER_LEFT" spacing="2.0">
+            <children>
+                <Label fx:id="lblTime" styleClass="alarm-item-time" text="00:00" />
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <children>
+                        <Label fx:id="lblName" styleClass="alarm-item-name" text="Alarme" />
+                        <Label styleClass="alarm-item-dot" text="•" />
+                        <Label fx:id="lblInfo" styleClass="alarm-item-info" text="Toca em ..." />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <ToggleButton fx:id="toggle" mnemonicParsing="false" onAction="#onToggle" styleClass="switch">
+            <graphic>
+                <Circle fill="WHITE" radius="10.0" />
+            </graphic>
+        </ToggleButton>
+    </children>
+</HBox>

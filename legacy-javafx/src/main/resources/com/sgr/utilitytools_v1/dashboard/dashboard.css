@@ -1,68 +1,71 @@
 .dashboard-scroll,
 .dashboard-scroll > .viewport,
 .dashboard-root {
-    -fx-background-color: #F4F5F7;
+    -fx-background-color: #F8FAFC;
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
 }
 
 .page-title {
     -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1F2937;
+    -fx-text-fill: #0F172A;
 }
 
 .page-subtitle {
     -fx-font-size: 12px;
-    -fx-text-fill: #6B7280;
+    -fx-text-fill: #64748B;
 }
 
 .section-title {
-    -fx-font-size: 14px;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
-    -fx-text-fill: #374151;
+    -fx-text-fill: #64748B;
 }
 
 .secondary-button {
     -fx-background-color: #FFFFFF;
-    -fx-border-color: #D1D5DB;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-text-fill: #374151;
-    -fx-padding: 6 12 6 12;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #334155;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
     -fx-cursor: hand;
 }
 
 .secondary-button:hover {
-    -fx-background-color: #F9FAFB;
+    -fx-background-color: #F1F5F9;
 }
 
 .ghost-button {
     -fx-background-color: transparent;
-    -fx-text-fill: #4B5563;
+    -fx-text-fill: #475569;
     -fx-font-size: 12px;
+    -fx-font-weight: bold;
     -fx-padding: 4 10 4 10;
     -fx-background-radius: 6;
     -fx-cursor: hand;
 }
 
 .ghost-button:hover {
-    -fx-background-color: #E5E7EB;
-    -fx-text-fill: #111827;
+    -fx-background-color: #E2E8F0;
+    -fx-text-fill: #0F172A;
 }
 
 /* Cards de Atalho Rápido */
 .shortcut-card {
     -fx-background-color: #FFFFFF;
-    -fx-border-color: #E5E7EB;
+    -fx-border-color: #E2E8F0;
     -fx-border-width: 1;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.04), 6, 0, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.03), 6, 0, 0, 2);
 }
 
 .shortcut-card:hover {
     -fx-border-color: #93C5FD;
-    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.14), 10, 0, 0, 3);
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.12), 12, 0, 0, 3);
 }
 
 .shortcut-icon-box {
@@ -72,44 +75,44 @@
 .shortcut-title {
     -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: #111827;
+    -fx-text-fill: #0F172A;
 }
 
 .shortcut-subtitle {
     -fx-font-size: 11px;
-    -fx-text-fill: #6B7280;
+    -fx-text-fill: #64748B;
 }
 
 .shortcut-arrow {
-    -fx-font-size: 16px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #9CA3AF;
+    -fx-text-fill: #94A3B8;
 }
 
-/* Cards Principais (Agenda, Alarmes, Notas) */
+/* Cards Principais */
 .dashboard-card {
     -fx-background-color: #FFFFFF;
-    -fx-border-color: #E5E7EB;
+    -fx-border-color: #E2E8F0;
     -fx-border-width: 1;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-    -fx-padding: 16;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 8, 0, 0, 2);
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 18;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 10, 0, 0, 2);
 }
 
 .card-header-title {
     -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #111827;
+    -fx-text-fill: #0F172A;
 }
 
 .header-pill-neutral {
-    -fx-background-color: #F3F4F6;
-    -fx-text-fill: #4B5563;
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #475569;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
-    -fx-padding: 3 8 3 8;
-    -fx-background-radius: 10;
+    -fx-padding: 3 9 3 9;
+    -fx-background-radius: 99;
 }
 
 .header-pill-active {
@@ -117,48 +120,47 @@
     -fx-text-fill: #1D4ED8;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
-    -fx-padding: 3 8 3 8;
-    -fx-background-radius: 10;
+    -fx-padding: 3 9 3 9;
+    -fx-background-radius: 99;
 }
 
 .inner-item-box {
-    -fx-background-color: #F9FAFB;
-    -fx-border-color: #E5E7EB;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
     -fx-cursor: hand;
 }
 
 .inner-item-box:hover {
-    -fx-background-color: #F3F4F6;
-    -fx-border-color: #D1D5DB;
+    -fx-background-color: #F1F5F9;
+    -fx-border-color: #CBD5E1;
 }
 
-/* Badges de Data (Agenda) */
 .date-badge-event {
     -fx-background-color: #EFF6FF;
     -fx-border-color: #BFDBFE;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
 }
 
 .date-badge-task {
     -fx-background-color: #FFFBEB;
     -fx-border-color: #FDE68A;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
 }
 
 .date-badge-day {
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #111827;
+    -fx-text-fill: #0F172A;
 }
 
 .date-badge-month {
     -fx-font-size: 9.5px;
     -fx-font-weight: bold;
-    -fx-text-fill: #4B5563;
+    -fx-text-fill: #475569;
 }
 
 .tag-event {
@@ -167,7 +169,7 @@
     -fx-font-size: 10.5px;
     -fx-font-weight: bold;
     -fx-padding: 2 8 2 8;
-    -fx-background-radius: 4;
+    -fx-background-radius: 5;
 }
 
 .tag-task {
@@ -176,14 +178,13 @@
     -fx-font-size: 10.5px;
     -fx-font-weight: bold;
     -fx-padding: 2 8 2 8;
-    -fx-background-radius: 4;
+    -fx-background-radius: 5;
 }
 
-/* Alarmes */
 .alarm-time-text {
     -fx-font-size: 17px;
     -fx-font-weight: bold;
-    -fx-text-fill: #111827;
+    -fx-text-fill: #0F172A;
 }
 
 .status-pill-active {
@@ -192,43 +193,42 @@
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-padding: 3 8 3 8;
-    -fx-background-radius: 10;
+    -fx-background-radius: 99;
 }
 
 .status-pill-inactive {
-    -fx-background-color: #F3F4F6;
-    -fx-text-fill: #6B7280;
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #64748B;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-padding: 3 8 3 8;
-    -fx-background-radius: 10;
+    -fx-background-radius: 99;
 }
 
-/* Notas Rápidas */
 .note-timestamp-text {
     -fx-font-size: 11px;
-    -fx-text-fill: #6B7280;
+    -fx-text-fill: #64748B;
 }
 
 .note-snippet-text {
     -fx-font-size: 12px;
-    -fx-text-fill: #374151;
+    -fx-text-fill: #334155;
 }
 
 .item-primary-text {
     -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: #111827;
+    -fx-text-fill: #0F172A;
 }
 
 .item-secondary-text {
     -fx-font-size: 11.5px;
-    -fx-text-fill: #6B7280;
+    -fx-text-fill: #64748B;
 }
 
 .muted-text {
     -fx-font-size: 12px;
-    -fx-text-fill: #6B7280;
+    -fx-text-fill: #64748B;
 }
 
 .card-action-link {
@@ -245,18 +245,15 @@
 }
 
 .overlay-page {
-    -fx-background-color: #F0F8FF;
-    -fx-background-radius: 0;
+    -fx-background-color: rgba(248, 250, 252, 0.98);
 }
 
-.overlay-page {
-    -fx-background-color: rgba(255, 255, 255, 0.98);
-}
 .overlay-backdrop {
     -fx-background-color: rgba(15, 23, 42, 0.45);
 }
+
 .overlay-card {
     -fx-background-color: #FFFFFF;
-    -fx-background-radius: 12;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.28), 24, 0, 0, 8);
-}
+    -fx-background-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.25), 24, 0, 0, 8);
+}No

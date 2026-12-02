@@ -1,5 +1,5 @@
 .root {
-    -fx-background-color: #F4F6F9;
+    -fx-background-color: #F8FAFC;
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
 }
@@ -51,7 +51,7 @@
 }
 
 .primary-button {
-    -fx-background-color: #2196F3;
+    -fx-background-color: #2563EB hover: #1D4ED8;
     -fx-text-fill: white;
     -fx-border-color: transparent;
 }
@@ -98,9 +98,9 @@
 
 .doc-card {
     -fx-background-color: white;
-    -fx-background-radius: 10;
-    -fx-border-color: #E1E7EF;
-    -fx-border-radius: 10;
+    -fx-background-radius: 12;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 12;
     -fx-padding: 10;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);

@@ -1,5 +1,11 @@
 .calendar-root {
-    -fx-background-color: #F4F5F7;
+    -fx-background-color: #F8FAFC;
+}
+
+.calendar-header {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E2E8F0 transparent;
+    -fx-border-width: 1;
 }
 
 .page-title {
