@@ -12,8 +12,8 @@ public class MainApp extends Application {
 
     @Override
     public void init() {
-        // Versões antigas guardavam dados em ~/.utility-tools: move para a pasta única ~/.utilitytools
-        // antes de qualquer serviço abrir seus arquivos.
+        // Versões antigas guardavam dados em ~/.utilitytools e ~/.utility-tools: move para a pasta única
+        // <Documentos>/UtilityTools antes de qualquer serviço abrir seus arquivos.
         AppPaths.migrateLegacyData();
     }
 
