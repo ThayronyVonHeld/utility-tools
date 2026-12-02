@@ -1,11 +1,12 @@
 package com.sgr.utilitytools_v1.clock.alarm;
 
+import com.sgr.utilitytools_v1.util.AppPaths;
+import com.sgr.utilitytools_v1.util.AtomicFiles;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ public final class AlarmStore {
     }
 
     public static Path defaultPath() {
-        return Path.of(System.getProperty("user.home"), ".utilitytools", "alarms.tsv");
+        return AppPaths.resolve("alarms.tsv");
     }
 
     public List<Alarm> load() throws IOException {
@@ -55,19 +56,7 @@ public final class AlarmStore {
             sb.append(format(a)).append('\n');
         }
 
-        Path parent = file.toAbsolutePath().getParent();
-        Files.createDirectories(parent);
-        Path tmp = Files.createTempFile(parent, "alarms", ".tmp");
-        try {
-            Files.writeString(tmp, sb.toString(), StandardCharsets.UTF_8);
-            try {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+        AtomicFiles.writeString(file, sb.toString());
     }
 
     private static String format(Alarm a) {

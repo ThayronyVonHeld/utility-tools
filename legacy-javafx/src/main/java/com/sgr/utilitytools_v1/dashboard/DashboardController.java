@@ -5,6 +5,7 @@ import com.sgr.utilitytools_v1.dashboard.DashboardModels.DashboardAlarmSummary;
 import com.sgr.utilitytools_v1.dashboard.DashboardModels.UpcomingAgendaCardItem;
 import com.sgr.utilitytools_v1.quicknotes.QuickNote;
 import com.sgr.utilitytools_v1.quicknotes.QuickNotesDialogHelper;
+import com.sgr.utilitytools_v1.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -33,12 +34,17 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import javafx.application.Platform;
+import javafx.scene.Node;
+import javafx.scene.input.KeyCode;
 
 public class DashboardController {
 
     private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
     private static final DateTimeFormatter HEADER_DATE_FMT =
             DateTimeFormatter.ofPattern("EEEE, dd 'de' MMMM 'de' yyyy", PT_BR);
+
+    private DashboardPageFactory pageFactory;
 
     @FXML private Label lblGreeting;
     @FXML private Label lblTodayDate;
@@ -61,13 +67,19 @@ public class DashboardController {
     private Consumer<DashboardShortcut> navigationHandler;
 
     public DashboardController() {
-        this(new DashboardService());
+        this(DashboardService.getInstance());
     }
 
     public DashboardController(DashboardService dashboardService) {
         this.dashboardService = dashboardService;
     }
-
+    /**
+     * Permite injetar a resolução shortcut → página. Se não for configurada,
+     * o fallback exibe um placeholder informativo.
+     */
+    public void setPageFactory(DashboardPageFactory pageFactory) {
+        this.pageFactory = pageFactory;
+    }
     /**
      * Registra o callback de navegação conectado ao Navigator / MainController.
      */
@@ -243,16 +255,64 @@ public class DashboardController {
             return;
         }
         if (navigationHandler != null) {
-            navigationHandler.accept(shortcut);
-        } else {
-            Alert info = new Alert(Alert.AlertType.INFORMATION);
-            info.setTitle(shortcut.getTitle());
-            info.setHeaderText("Navegação para " + shortcut.getTitle());
-            info.setContentText("Conecte DashboardController.setNavigationHandler(...) no MainController para abrir esta tela diretamente.");
-            info.showAndWait();
+            navigationHandler.accept(shortcut);   // MainController troca a view principal
+            return;
         }
+        openOverlayPage(shortcut);                // fallback: overlay no próprio dashboard
+    }
+    /**
+     * Abre a página do shortcut como overlay dentro do paneDashboard.
+     * Se já houver um overlay aberto, ele é fechado antes (comportamento
+     * previsível: no máximo uma página sobreposta por vez).
+     *
+     * Público para que o MainController também possa usar, se desejar.
+     */
+    public void openOverlayPage(DashboardShortcut shortcut) {
+        if (shortcut == null) return;
+
+        Node content;
+        try {
+            if (pageFactory != null) {
+                content = pageFactory.createPage(shortcut);
+            } else if (shortcut.targetView().isPresent()) {
+                content = Navigator.loadViewNode(shortcut.targetView().get());
+            } else {
+                content = buildPlaceholderPage(shortcut);
+            }
+        } catch (Exception ex) {
+            showError("Erro ao abrir " + shortcut.getTitle(), ex.getMessage());
+            return;
+        }
+        if (content == null) return;     // factory decidiu não abrir
+
+        Navigator.openOverlay(shortcut.getTitle(), content);
     }
 
+    /** Mantido como wrapper: qualquer chamada externa continua funcionando. */
+    public void closeOverlayPage() {
+        Navigator.closeOverlay();
+    }
+
+    /** Fallback quando nem navigationHandler nem pageFactory estão configurados. */
+    private Node buildPlaceholderPage(DashboardShortcut shortcut) {
+        VBox box = new VBox(10);
+        box.setAlignment(Pos.CENTER);
+        box.setPadding(new Insets(24));
+        box.getStyleClass().add("inner-item-box");
+
+        Label msg = new Label("Página ainda não conectada: " + shortcut.getTitle());
+        msg.getStyleClass().add("muted-text");
+
+        Label hint = new Label(
+                "Conecte DashboardController.setNavigationHandler(...) ou "
+                        + "DashboardController.setPageFactory(...) no MainController."
+        );
+        hint.getStyleClass().add("muted-text");
+        hint.setWrapText(true);
+
+        box.getChildren().addAll(msg, hint);
+        return box;
+    }
     // ==================== 2. PRÓXIMOS EVENTOS (AGENDA) ====================
 
     private void renderUpcomingEventsCard() {
@@ -386,7 +446,7 @@ public class DashboardController {
                 noteBox.setPadding(new Insets(12));
                 noteBox.getStyleClass().add("inner-item-box");
 
-                Label lblTitle = new Label((note.isFixada() ? "📌 " : "") + note.getTitulo());
+                Label lblTitle = new Label((note.isPinned() ? "📌 " : "") + note.getTitle());
                 lblTitle.getStyleClass().add("item-primary-text");
 
                 Label lblUpdated = new Label(note.getRelativeUpdatedLabel());

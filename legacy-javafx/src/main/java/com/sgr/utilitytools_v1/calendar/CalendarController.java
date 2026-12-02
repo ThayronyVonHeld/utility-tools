@@ -80,7 +80,7 @@ public class CalendarController {
     private Consumer<AppNotification> notificationListener;
 
     public CalendarController() {
-        this(new CalendarService());
+        this(CalendarService.getInstance());
     }
 
     public CalendarController(CalendarService calendarService) {
@@ -91,7 +91,7 @@ public class CalendarController {
     public void initialize() {
         setupViewToggleGroup();
         setupNotificationToastHook();
-        calendarService.startReminderScheduler();
+        // O agendador de lembretes é iniciado uma única vez na abertura do app (MainController).
         renderCurrentView();
     }
 
@@ -121,6 +121,14 @@ public class CalendarController {
     private void setupNotificationToastHook() {
         notificationListener = notification -> Platform.runLater(() -> showToastBanner(notification));
         NotificationCenterService.getInstance().addListener(notificationListener);
+
+        // O Navigator recarrega o FXML a cada navegação: ao sair da tela, solta o listener
+        // para não acumular controllers antigos mostrando avisos.
+        workspaceContainer.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) {
+                NotificationCenterService.getInstance().removeListener(notificationListener);
+            }
+        });
     }
 
     // ==================== NAVEGAÇÃO DE DATAS ====================

@@ -1,11 +1,12 @@
 package com.sgr.utilitytools_v1.phonescontacts;
 
+import com.sgr.utilitytools_v1.util.AppPaths;
+import com.sgr.utilitytools_v1.util.AtomicFiles;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -26,7 +27,7 @@ public final class PhonesContactsStore {
     }
 
     public static Path defaultPath() {
-        return Path.of(System.getProperty("user.home"), ".utilitytools", "contacts.tsv");
+        return AppPaths.resolve("contacts.tsv");
     }
 
     public List<PhonesContacts> load() throws IOException {
@@ -51,19 +52,7 @@ public final class PhonesContactsStore {
             sb.append(format(c)).append('\n');
         }
 
-        Path parent = file.toAbsolutePath().getParent();
-        Files.createDirectories(parent);
-        Path tmp = Files.createTempFile(parent, "contacts", ".tmp");
-        try {
-            Files.writeString(tmp, sb.toString(), StandardCharsets.UTF_8);
-            try {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+        AtomicFiles.writeString(file, sb.toString());
     }
 
     private static String b64(String s) {

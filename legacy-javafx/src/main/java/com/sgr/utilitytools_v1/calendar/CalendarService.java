@@ -19,12 +19,27 @@ import java.util.concurrent.TimeUnit;
 
 public class CalendarService {
 
+    private static final System.Logger LOG = System.getLogger(CalendarService.class.getName());
+
+    private static CalendarService instance;
+
     private final CalendarRepository repository;
     private final NotificationCenterService notificationCenter;
     private ScheduledExecutorService scheduler;
 
     public CalendarService() {
         this(new LocalCalendarStore(), NotificationCenterService.getInstance());
+    }
+
+    /**
+     * Instância única do app: Calendário, Dashboard e o agendador de lembretes usam a mesma,
+     * assim só existe um agendador rodando e nenhum lembrete dispara em duplicidade.
+     */
+    public static synchronized CalendarService getInstance() {
+        if (instance == null) {
+            instance = new CalendarService();
+        }
+        return instance;
     }
 
     public CalendarService(CalendarRepository repository, NotificationCenterService notificationCenter) {
@@ -57,7 +72,8 @@ public class CalendarService {
         return checkAndTriggerDueReminders(LocalDateTime.now());
     }
 
-    int checkAndTriggerDueReminders(LocalDateTime referenceTime) {
+    /** Sincronizado: o agendador e qualquer chamada manual nunca disparam o mesmo lembrete duas vezes. */
+    synchronized int checkAndTriggerDueReminders(LocalDateTime referenceTime) {
         int triggeredCount = 0;
         try {
             List<Reminder> all = repository.findAllReminders();
@@ -76,7 +92,8 @@ public class CalendarService {
                     triggeredCount++;
                 }
             }
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            LOG.log(System.Logger.Level.WARNING, "Não foi possível verificar os lembretes agora; tenta de novo no próximo ciclo", e);
         }
         return triggeredCount;
     }

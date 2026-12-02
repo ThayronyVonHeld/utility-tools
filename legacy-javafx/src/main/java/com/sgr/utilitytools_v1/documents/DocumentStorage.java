@@ -1,5 +1,7 @@
 package com.sgr.utilitytools_v1.documents;
 
+import com.sgr.utilitytools_v1.util.AppPaths;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +23,7 @@ public final class DocumentStorage {
     }
 
     public static Path defaultRoot() {
-        return Path.of(System.getProperty("user.home"), ".utilitytools", "documents");
+        return AppPaths.resolve("documents");
     }
 
     /** Copia o arquivo de origem para a pasta da aplicação e devolve o destino. Não sobrescreve nada. */

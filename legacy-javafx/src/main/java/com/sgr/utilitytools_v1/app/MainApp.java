@@ -1,5 +1,7 @@
 package com.sgr.utilitytools_v1.app;
 
+import com.sgr.utilitytools_v1.calendar.CalendarService;
+import com.sgr.utilitytools_v1.util.AppPaths;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -7,6 +9,14 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class MainApp extends Application {
+
+    @Override
+    public void init() {
+        // Versões antigas guardavam dados em ~/.utilitytools e ~/.utility-tools: move para a pasta única
+        // <Documentos>/UtilityTools antes de qualquer serviço abrir seus arquivos.
+        AppPaths.migrateLegacyData();
+    }
+
     @Override
     public void start(Stage mainStage) throws Exception {
         FXMLLoader loader = new FXMLLoader(
@@ -18,6 +28,11 @@ public class MainApp extends Application {
         mainStage.setTitle("Utility Tools");
         mainStage.setResizable(true);
         mainStage.show();
+    }
+
+    @Override
+    public void stop() {
+        CalendarService.getInstance().stopReminderScheduler();
     }
 
     public static void main(String[] args) {

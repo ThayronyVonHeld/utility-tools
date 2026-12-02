@@ -1,5 +1,6 @@
 package com.sgr.utilitytools_v1.app;
 
+import com.sgr.utilitytools_v1.calendar.CalendarService;
 import com.sgr.utilitytools_v1.clock.alarm.Alarm;
 import com.sgr.utilitytools_v1.clock.alarm.AlarmService;
 import com.sgr.utilitytools_v1.clock.timer.TimerService;
@@ -19,6 +20,9 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -33,6 +37,7 @@ import java.net.URI;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 
@@ -42,6 +47,8 @@ public class MainController implements Initializable {
 
     @FXML private VBox sidebarContainer;
     @FXML private Button btnSeta;
+    @FXML private Button btnIntranet;
+    @FXML private Button btnTimeSheet;
     @FXML private StackPane mainPane;
 
     private static final int SNOOZE_MINUTES = 5;
@@ -60,6 +67,11 @@ public class MainController implements Initializable {
 
         Navigator.setMainPane(mainPane);
         Navigator.loadView(View.DASHBOARD);
+
+        // Os lembretes do calendário precisam disparar desde a abertura do app,
+        // mesmo que a tela do Calendário nunca seja aberta. Idempotente: só existe um agendador.
+        CalendarService.getInstance().startReminderScheduler();
+
 
         for (Node node : sidebarContainer.getChildren()) {
             if (node instanceof Button btn) {
@@ -162,10 +174,6 @@ public class MainController implements Initializable {
 
     @FXML private void openIntranet() { openExternal(AppConfig.INTRANET_URL, "Intranet"); }
 
-    /**
-     * Abre uma URL configurada em config.properties no navegador padrão.
-     * Roda fora da thread da interface para não travar a janela.
-     */
     private void openExternal(String configKey, String label) {
         String url = AppConfig.get(configKey);
         if (url.isEmpty()) {
@@ -186,6 +194,8 @@ public class MainController implements Initializable {
             }
         });
     }
+
+
 
     @FXML
     private void minimize() {

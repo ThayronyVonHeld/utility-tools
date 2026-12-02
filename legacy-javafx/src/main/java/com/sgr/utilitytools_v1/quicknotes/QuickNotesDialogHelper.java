@@ -1,5 +1,6 @@
 package com.sgr.utilitytools_v1.quicknotes;
 
+import com.sgr.utilitytools_v1.util.Dialogs;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -29,6 +30,8 @@ import java.util.Optional;
  */
 public final class QuickNotesDialogHelper {
 
+    private static final System.Logger LOG = System.getLogger(QuickNotesDialogHelper.class.getName());
+
     private QuickNotesDialogHelper() {
     }
 
@@ -47,17 +50,17 @@ public final class QuickNotesDialogHelper {
         grid.setVgap(10);
         grid.setPadding(new Insets(16));
 
-        TextField txtTitle = new TextField(isEdit ? existing.getTitulo() : "");
+        TextField txtTitle = new TextField(isEdit ? existing.getTitle() : "");
         txtTitle.setPromptText("Ex.: Configuração do servidor");
         txtTitle.setPrefWidth(360);
 
-        TextArea txtBody = new TextArea(isEdit ? existing.getConteudo() : "");
+        TextArea txtBody = new TextArea(isEdit ? existing.getContent() : "");
         txtBody.setPromptText("Digite anotações, comandos, IPs ou lembretes rápidos...");
         txtBody.setPrefRowCount(6);
         txtBody.setWrapText(true);
 
         CheckBox chkPinned = new CheckBox("Fixar no topo das notas recentes");
-        chkPinned.setSelected(isEdit && existing.isFixada());
+        chkPinned.setSelected(isEdit && existing.isPinned());
 
         grid.addRow(0, new Label("Título:"), txtTitle);
         grid.addRow(1, new Label("Conteúdo:"), txtBody);
@@ -122,7 +125,7 @@ public final class QuickNotesDialogHelper {
                 }
                 VBox box = new VBox(3);
                 box.setPadding(new Insets(4, 2, 4, 2));
-                Label t = new Label((item.isFixada() ? "📌 " : "") + item.getTitulo());
+                Label t = new Label((item.isPinned() ? "📌 " : "") + item.getTitle());
                 t.setStyle("-fx-font-weight: bold; -fx-text-fill: #111827;");
                 Label sub = new Label(item.getRelativeUpdatedLabel());
                 sub.setStyle("-fx-font-size: 11px; -fx-text-fill: #6B7280;");
@@ -161,7 +164,9 @@ public final class QuickNotesDialogHelper {
                 if (!listView.getItems().isEmpty() && listView.getSelectionModel().isEmpty()) {
                     listView.getSelectionModel().selectFirst();
                 }
-            } catch (IOException ignored) {
+            } catch (IOException ex) {
+                LOG.log(System.Logger.Level.ERROR, "Falha ao carregar as notas", ex);
+                Dialogs.error("Notas Rápidas", "Não foi possível carregar as notas.");
             }
         };
 
@@ -172,9 +177,9 @@ public final class QuickNotesDialogHelper {
                 chkPin.setSelected(false);
                 btnDelete.setDisable(true);
             } else {
-                editTitle.setText(selected.getTitulo());
-                editContent.setText(selected.getConteudo());
-                chkPin.setSelected(selected.isFixada());
+                editTitle.setText(selected.getTitle());
+                editContent.setText(selected.getContent());
+                chkPin.setSelected(selected.isPinned());
                 btnDelete.setDisable(false);
             }
         });
@@ -210,11 +215,21 @@ public final class QuickNotesDialogHelper {
         btnDelete.setOnAction(e -> {
             QuickNote selected = listView.getSelectionModel().getSelectedItem();
             if (selected == null) return;
+
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Excluir a nota \"" + selected.getTitle() + "\"? Esta ação não pode ser desfeita.",
+                    ButtonType.OK, ButtonType.CANCEL);
+            confirm.setTitle("Excluir nota");
+            confirm.setHeaderText("Confirmar exclusão");
+            if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+
             try {
                 service.deleteNote(selected.getId());
                 reloadList.run();
                 if (onChanged != null) onChanged.run();
-            } catch (IOException ignored) {
+            } catch (IOException ex) {
+                LOG.log(System.Logger.Level.ERROR, "Falha ao excluir a nota", ex);
+                Dialogs.error("Notas Rápidas", "Não foi possível excluir a nota.");
             }
         });
 

@@ -13,6 +13,8 @@ import java.util.function.Consumer;
 
 public final class NotificationCenterService {
 
+    private static final System.Logger LOG = System.getLogger(NotificationCenterService.class.getName());
+
     private static final NotificationCenterService INSTANCE = new NotificationCenterService();
 
     private final ObservableList<AppNotification> notifications =
@@ -44,8 +46,9 @@ public final class NotificationCenterService {
         AppNotification notification;
         try {
             notification = new AppNotification(source, title, message, referenceId);
-        } catch (Throwable invalidArgs) {
-            // source/title nulos: contrato é "nunca lançar"
+        } catch (NullPointerException invalidArgs) {
+            // source/title nulos: contrato é "nunca lançar", mas deixa rastro no log
+            LOG.log(System.Logger.Level.WARNING, "Notificação descartada por argumentos inválidos", invalidArgs);
             return null;
         }
 
@@ -59,16 +62,14 @@ public final class NotificationCenterService {
     }
 
     private void dispatchToState(AppNotification notification) {
-        try {
-            notifications.add(0, notification);
-            recalculateUnreadCount();
-        } catch (Throwable ignored) {
-        }
+        notifications.add(0, notification);
+        recalculateUnreadCount();
         for (Consumer<AppNotification> listener : liveListeners) {
             try {
                 listener.accept(notification);
-            } catch (Throwable ignored) {
+            } catch (RuntimeException e) {
                 // Um listener com defeito não derruba os demais
+                LOG.log(System.Logger.Level.WARNING, "Listener de notificação falhou", e);
             }
         }
     }
@@ -129,7 +130,8 @@ public final class NotificationCenterService {
         Runnable safe = () -> {
             try {
                 action.run();
-            } catch (Throwable ignored) {
+            } catch (RuntimeException e) {
+                LOG.log(System.Logger.Level.WARNING, "Falha ao atualizar o centro de notificações", e);
             }
         };
 
@@ -140,7 +142,8 @@ public final class NotificationCenterService {
 
         try {
             Platform.runLater(safe);
-        } catch (Throwable toolkitUnavailable) {
+        } catch (IllegalStateException toolkitUnavailable) {
+            // JavaFX não iniciado (ex.: testes): executa na própria thread.
             safe.run();
         }
     }
@@ -148,8 +151,9 @@ public final class NotificationCenterService {
     private void playSoundSafely() {
         try {
             AlarmSound.getInstance().playOnce();
-        } catch (Throwable ignored) {
+        } catch (RuntimeException e) {
             // Som é opcional: nunca propaga para o scheduler de lembretes
+            LOG.log(System.Logger.Level.WARNING, "Não foi possível tocar o som de notificação", e);
         }
     }
 

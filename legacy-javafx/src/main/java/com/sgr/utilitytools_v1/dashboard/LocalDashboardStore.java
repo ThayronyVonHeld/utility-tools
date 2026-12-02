@@ -1,25 +1,25 @@
 package com.sgr.utilitytools_v1.dashboard;
 
+import com.sgr.utilitytools_v1.util.AppPaths;
+import com.sgr.utilitytools_v1.util.AtomicFiles;
+import com.sgr.utilitytools_v1.util.Json;
+import com.sgr.utilitytools_v1.util.JsonFiles;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
- * Persiste a ordem e a seleção personalizada dos atalhos rápidos do Dashboard.
+ * Persiste a ordem e a seleção personalizada dos atalhos rápidos do Dashboard
+ * ({@code shortcuts.json}: lista de nomes de {@link DashboardShortcut}).
  */
 public class LocalDashboardStore {
 
-    private static final Pattern STRING_TOKEN = Pattern.compile("\"([A-Z0-9_]+)\"");
+    private static final System.Logger LOG = System.getLogger(LocalDashboardStore.class.getName());
 
-    private final Path baseDirectory;
     private final Path shortcutsFile;
 
     public LocalDashboardStore() {
@@ -27,53 +27,53 @@ public class LocalDashboardStore {
     }
 
     public LocalDashboardStore(Path baseDirectory) {
-        this.baseDirectory = baseDirectory;
         this.shortcutsFile = baseDirectory.resolve("shortcuts.json");
     }
 
     public static Path defaultStoragePath() {
-        return Paths.get(System.getProperty("user.home"), ".utility-tools", "dashboard");
+        return AppPaths.resolve("dashboard");
     }
 
     public synchronized List<DashboardShortcut> loadShortcuts() throws IOException {
-        Files.createDirectories(baseDirectory);
         if (Files.notExists(shortcutsFile)) {
             List<DashboardShortcut> defaults = DashboardShortcut.defaultShortcuts();
             saveShortcuts(defaults);
             return new ArrayList<>(defaults);
         }
 
-        String content = Files.readString(shortcutsFile, StandardCharsets.UTF_8).trim();
-        if (content.isEmpty()) {
+        String content = Files.readString(shortcutsFile, StandardCharsets.UTF_8);
+        if (content.isBlank()) {
+            return new ArrayList<>(DashboardShortcut.defaultShortcuts());
+        }
+
+        Object root;
+        try {
+            root = Json.parse(content);
+            if (!(root instanceof List<?>)) {
+                throw new Json.JsonException("esperava uma lista de nomes");
+            }
+        } catch (Json.JsonException e) {
+            JsonFiles.preserveCorrupted(shortcutsFile, e.getMessage());
             return new ArrayList<>(DashboardShortcut.defaultShortcuts());
         }
 
         List<DashboardShortcut> loaded = new ArrayList<>();
-        Matcher matcher = STRING_TOKEN.matcher(content);
-        while (matcher.find()) {
+        for (Object item : (List<?>) root) {
             try {
-                DashboardShortcut sc = DashboardShortcut.valueOf(matcher.group(1));
+                DashboardShortcut sc = DashboardShortcut.valueOf(String.valueOf(item));
                 if (!loaded.contains(sc)) {
                     loaded.add(sc);
                 }
-            } catch (IllegalArgumentException ignored) {
+            } catch (IllegalArgumentException unknownShortcut) {
+                // Atalho removido/renomeado em versões novas: segue sem ele, mas deixa rastro no log.
+                LOG.log(System.Logger.Level.WARNING, "Atalho desconhecido ignorado: " + item);
             }
         }
         return loaded;
     }
 
     public synchronized void saveShortcuts(List<DashboardShortcut> shortcuts) throws IOException {
-        Files.createDirectories(baseDirectory);
-        String jsonArray = shortcuts.stream()
-                .map(s -> "  \"" + s.name() + "\"")
-                .collect(Collectors.joining(",\n", "[\n", "\n]\n"));
-
-        Path tmp = baseDirectory.resolve("shortcuts.json.tmp");
-        Files.writeString(tmp, jsonArray, StandardCharsets.UTF_8);
-        try {
-            Files.move(tmp, shortcutsFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException ex) {
-            Files.move(tmp, shortcutsFile, StandardCopyOption.REPLACE_EXISTING);
-        }
+        List<String> names = shortcuts.stream().map(DashboardShortcut::name).toList();
+        AtomicFiles.writeString(shortcutsFile, Json.stringifyPretty(names));
     }
 }

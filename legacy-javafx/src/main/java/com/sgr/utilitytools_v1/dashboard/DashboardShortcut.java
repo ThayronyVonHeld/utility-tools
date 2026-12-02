@@ -1,7 +1,10 @@
 package com.sgr.utilitytools_v1.dashboard;
 
+import com.sgr.utilitytools_v1.navigation.View;
+
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Catálogo de atalhos disponíveis para personalização no Dashboard.
@@ -12,49 +15,56 @@ public enum DashboardShortcut {
             "Credenciais e acessos",
             "🔐",
             "#1E3A8A",
-            true
+            true,
+            View.PASSWORD_SAFE
     ),
     PHONES_CONTACTS(
             "Ramais e Contatos",
             "Telefones internos e setores",
             "☎",
             "#0F766E",
-            true
+            true,
+            View.PHONE_CONTACTS
     ),
     QUICK_NOTES(
             "Notas Rápidas",
             "Anotações e comandos",
             "📝",
             "#B45309",
-            true
+            true,
+            null
     ),
     ALARMS(
             "Alarmes",
             "Despertadores e alertas",
             "⏰",
             "#7C3AED",
-            true
+            true,
+            View.CLOCK
     ),
     CALENDAR_AGENDA(
             "Agenda e Tarefas",
             "Compromissos e Kanban",
             "📅",
             "#2563EB",
-            false
+            false,
+            View.CALENDAR
     ),
     DOCUMENTS(
             "Documentos",
             "Manuais PDF, DOCX e PPTX",
             "📄",
             "#DC2626",
-            false
+            false,
+            View.DOCUMENTS
     ),
     TIMER(
             "Timer e Cronômetro",
             "Contagem regressiva",
             "⏱",
             "#059669",
-            false
+            false,
+            View.CLOCK
     );
 
     private final String title;
@@ -62,19 +72,27 @@ public enum DashboardShortcut {
     private final String badgeSymbol;
     private final String accentColor;
     private final boolean enabledByDefault;
+    private final View targetView;
 
     DashboardShortcut(
             String title,
             String subtitle,
             String badgeSymbol,
             String accentColor,
-            boolean enabledByDefault
+            boolean enabledByDefault,
+            View targetView
     ) {
         this.title = title;
         this.subtitle = subtitle;
         this.badgeSymbol = badgeSymbol;
         this.accentColor = accentColor;
         this.enabledByDefault = enabledByDefault;
+        this.targetView = targetView;
+    }
+
+    /** Tela aberta por este atalho; vazio quando o atalho abre um diálogo próprio (ex.: Notas Rápidas). */
+    public Optional<View> targetView() {
+        return Optional.ofNullable(targetView);
     }
 
     public String getTitle() {

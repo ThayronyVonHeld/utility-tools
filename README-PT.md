@@ -35,17 +35,20 @@ Além disso, a estrutura é organizada em módulos independentes, permitindo evo
 
 ### Já implementadas
 
-* Timer e StopWatch
+* Dashboard com atalhos rápidos personalizáveis, próximos eventos, alarmes ativos e notas recentes
+* Notas rápidas (criar, editar, fixar, buscar, excluir com confirmação)
+* Relógio: Timer (baseado no relógio, ajuste pela roda do mouse), Stopwatch (voltas e parciais) e Alarme (único ou semanal, soneca)
+* Agenda com eventos, tarefas e lembretes (os lembretes disparam desde a abertura do app, mesmo sem abrir a tela do Calendário)
+* Cofre de senhas (local, AES-256-GCM, PBKDF2 com o número de iterações gravado no cabeçalho do arquivo)
+* Contatos e ramais com busca
+* Biblioteca de documentos (PDF, DOCX, PPTX, TXT) com miniaturas, filtros e ordenação
+* Central de notificações (avisos e som)
 
 ### Em desenvolvimento
 
-* Dashboard com atalhos rápidos
-* Sistema de notas
-* Cofre de senhas
-* Central de documentos técnicos
-* Lista de contatos com busca
-* Ferramentas de tempo (Timer, Stopwatch, Alarm)
-* Agenda com calendário
+* Painel/histórico visível de notificações
+* Cofre: bloqueio por inatividade, troca da senha mestra, backup, gerador de senhas
+* Tela de configurações
 * Integração com sistemas externos
 
 ---
@@ -54,17 +57,29 @@ Além disso, a estrutura é organizada em módulos independentes, permitindo evo
 
 ```bash
 # Clone o repositório
-git clone https://github.com/seu-usuario/utility-tools.git
+git clone https://github.com/ThayronyVonHeld/UtilityTools_v1.git
+cd UtilityTools_v1/legacy-javafx
 
-# Abra no IntelliJ IDEA
+# Execute (o Maven baixa o JavaFX automaticamente)
+./mvnw clean javafx:run        # Windows: mvnw.cmd clean javafx:run
 
-# Execute a classe principal (Main.java)
+# Testes + relatório de cobertura (target/site/jacoco/index.html)
+./mvnw verify
 ```
+
+Ou abra a pasta `legacy-javafx` no IntelliJ IDEA e execute `com.sgr.utilitytools_v1.app.MainApp`.
 
 Requisitos:
 
-* Java 17+
-* JavaFX configurado
+* Java 21+ (o JavaFX 21 vem pelo Maven)
+
+### Onde ficam os dados
+
+Tudo fica em uma única pasta, `~/.utilitytools/` (calendário, notas rápidas, dashboard, alarmes, contatos, documentos, cofre criptografado e `config.properties`).
+Os dados de versões antigas, que ficavam em `~/.utility-tools/`, são movidos para lá automaticamente na primeira execução.
+
+Os botões Intranet e Folha de Ponto pedem o endereço no primeiro uso e o guardam em `config.properties`;
+clique com o botão direito no botão e escolha "Alterar endereço..." para mudar depois.
 
 ---
 

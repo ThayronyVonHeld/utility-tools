@@ -72,8 +72,8 @@ public class DocumentsService {
             // Não deixa uma cópia órfã (sem metadados) na pasta da aplicação.
             try {
                 storage.deleteFile(storedName);
-            } catch (IOException ignored) {
-                LOG.log(System.Logger.Level.WARNING, "Não foi possível limpar " + storedName, ignored);
+            } catch (IOException cleanupError) {
+                LOG.log(System.Logger.Level.WARNING, "Não foi possível limpar " + storedName, cleanupError);
             }
             throw e;
         }
