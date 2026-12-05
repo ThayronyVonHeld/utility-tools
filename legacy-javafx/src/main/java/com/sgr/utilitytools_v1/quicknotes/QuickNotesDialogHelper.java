@@ -1,5 +1,6 @@
 package com.sgr.utilitytools_v1.quicknotes;
 
+import com.sgr.utilitytools_v1.util.Theme;
 import com.sgr.utilitytools_v1.util.Dialogs;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -39,6 +40,7 @@ public final class QuickNotesDialogHelper {
         boolean isEdit = existing != null;
 
         Dialog<ButtonType> dialog = new Dialog<>();
+        Theme.apply(dialog);
         dialog.setTitle(isEdit ? "Editar Nota Rápida" : "Nova Nota Rápida");
         dialog.setHeaderText(isEdit ? "Atualizar anotação operacional" : "Registrar anotação rápida");
 
@@ -80,6 +82,7 @@ public final class QuickNotesDialogHelper {
                 return Optional.of(saved);
             } catch (Exception ex) {
                 Alert err = new Alert(Alert.AlertType.ERROR);
+                Theme.apply(err);
                 err.setTitle("Notas Rápidas");
                 err.setHeaderText("Não foi possível salvar a nota");
                 err.setContentText(ex.getMessage());
@@ -91,6 +94,7 @@ public final class QuickNotesDialogHelper {
 
     public static void showAllNotesManager(QuickNotesService service, Runnable onChanged) {
         Dialog<ButtonType> dialog = new Dialog<>();
+        Theme.apply(dialog);
         dialog.setTitle("Notas Rápidas");
         dialog.setHeaderText("Bloco de anotações rápidas do Projeto Canivete");
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
@@ -105,7 +109,7 @@ public final class QuickNotesDialogHelper {
         HBox.setHgrow(txtSearch, Priority.ALWAYS);
 
         Button btnNew = new Button("+ Nova Nota");
-        btnNew.setStyle("-fx-background-color: #2563EB; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
+        btnNew.getStyleClass().add("primary-button");
 
         HBox topBar = new HBox(10, txtSearch, btnNew);
         topBar.setPadding(new Insets(0, 0, 12, 0));
@@ -126,9 +130,9 @@ public final class QuickNotesDialogHelper {
                 VBox box = new VBox(3);
                 box.setPadding(new Insets(4, 2, 4, 2));
                 Label t = new Label((item.isPinned() ? "📌 " : "") + item.getTitle());
-                t.setStyle("-fx-font-weight: bold; -fx-text-fill: #111827;");
+                t.getStyleClass().add("note-title");
                 Label sub = new Label(item.getRelativeUpdatedLabel());
-                sub.setStyle("-fx-font-size: 11px; -fx-text-fill: #6B7280;");
+                sub.getStyleClass().add("note-subtitle");
                 box.getChildren().addAll(t, sub);
                 setGraphic(box);
             }
@@ -147,9 +151,9 @@ public final class QuickNotesDialogHelper {
 
         CheckBox chkPin = new CheckBox("Fixar nota");
         Button btnSave = new Button("Salvar alterações");
-        btnSave.setStyle("-fx-background-color: #2563EB; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
+        btnSave.getStyleClass().add("primary-button");
         Button btnDelete = new Button("Excluir");
-        btnDelete.setStyle("-fx-background-color: #FEE2E2; -fx-text-fill: #B91C1C; -fx-cursor: hand;");
+        btnDelete.getStyleClass().add("danger-soft-button");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -208,6 +212,7 @@ public final class QuickNotesDialogHelper {
                 if (onChanged != null) onChanged.run();
             } catch (Exception ex) {
                 Alert err = new Alert(Alert.AlertType.WARNING, ex.getMessage());
+                Theme.apply(err);
                 err.showAndWait();
             }
         });
@@ -219,6 +224,7 @@ public final class QuickNotesDialogHelper {
             Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                     "Excluir a nota \"" + selected.getTitle() + "\"? Esta ação não pode ser desfeita.",
                     ButtonType.OK, ButtonType.CANCEL);
+            Theme.apply(confirm);
             confirm.setTitle("Excluir nota");
             confirm.setHeaderText("Confirmar exclusão");
             if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;

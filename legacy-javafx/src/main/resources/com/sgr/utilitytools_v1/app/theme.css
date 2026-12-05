@@ -1,0 +1,252 @@
+/* =====================================================================
+   Tema global do UtilityTools.
+   Carregado por Theme.apply(...): janela principal, diálogos e janelas próprias.
+   Os CSS de cada tela vêm depois e podem sobrescrever o que precisarem.
+   ===================================================================== */
+
+/* ---------- Tokens (cores e fonte) ---------- */
+.root,
+.context-menu,
+.combo-box-popup,
+.date-picker-popup,
+.tooltip {
+    -color-primary: #2563EB;
+    -color-primary-hover: #1D4ED8;
+    -color-primary-soft: #EFF6FF;
+    -color-bg: #F8FAFC;
+    -color-surface: #FFFFFF;
+    -color-border: #E2E8F0;
+    -color-border-strong: #CBD5E1;
+    -color-text: #0F172A;
+    -color-text-muted: #64748B;
+    -color-danger: #DC2626;
+    -color-danger-hover: #B91C1C;
+    -color-danger-soft: #FEE2E2;
+    -color-focus: #93C5FD;
+}
+
+.root {
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
+    /* anel de foco padrão do JavaFX na cor do app */
+    -fx-focus-color: -color-primary;
+    -fx-faint-focus-color: #2563EB22;
+}
+
+/* ---------- Botões compartilhados ---------- */
+.primary-button {
+    -fx-background-color: -color-primary;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover,
+.primary-button:focused {
+    -fx-background-color: -color-primary-hover;
+}
+
+.secondary-button {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 8;
+    -fx-text-fill: -color-text;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover,
+.secondary-button:focused {
+    -fx-background-color: #F1F5F9;
+}
+
+.ghost-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: -color-text-muted;
+    -fx-padding: 6 10 6 10;
+    -fx-cursor: hand;
+}
+
+.ghost-button:hover,
+.ghost-button:focused {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: -color-text;
+}
+
+.danger-button {
+    -fx-background-color: -color-danger;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.danger-button:hover,
+.danger-button:focused {
+    -fx-background-color: -color-danger-hover;
+}
+
+.danger-soft-button {
+    -fx-background-color: -color-danger-soft;
+    -fx-background-radius: 8;
+    -fx-text-fill: #B91C1C;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.danger-soft-button:hover,
+.danger-soft-button:focused {
+    -fx-background-color: #FECACA;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.ghost-button:disabled,
+.danger-button:disabled,
+.danger-soft-button:disabled {
+    -fx-opacity: 0.5;
+    -fx-cursor: default;
+}
+
+/* ---------- Campos ---------- */
+.text-field,
+.password-field,
+.text-area,
+.date-picker .text-field {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 8;
+    -fx-padding: 7 10 7 10;
+}
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused {
+    -fx-border-color: -color-primary;
+}
+
+.text-field:disabled,
+.password-field:disabled,
+.combo-box-base:disabled,
+.date-picker:disabled {
+    -fx-opacity: 0.55;
+}
+
+.combo-box-base:focused,
+.choice-box:focused,
+.date-picker:focused {
+    -fx-border-color: -color-primary;
+    -fx-border-radius: 8;
+}
+
+/* ---------- Dica (tooltip) ---------- */
+.tooltip {
+    -fx-background-color: #0F172A;
+    -fx-background-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-padding: 5 9 5 9;
+}
+
+/* ---------- Diálogos (Alert / Dialog) ---------- */
+.app-dialog {
+    -fx-background-color: -color-surface;
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
+}
+
+.app-dialog .header-panel {
+    -fx-background-color: -color-surface;
+    -fx-padding: 18 24 6 24;
+}
+
+.app-dialog .header-panel .label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.app-dialog .content.label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text-muted;
+    -fx-padding: 6 24 14 24;
+}
+
+.app-dialog .button-bar {
+    -fx-background-color: -color-surface;
+    -fx-padding: 6 18 16 18;
+}
+
+.app-dialog .button-bar .button {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 8;
+    -fx-text-fill: -color-text;
+    -fx-font-weight: bold;
+    -fx-padding: 7 16 7 16;
+    -fx-cursor: hand;
+}
+
+.app-dialog .button-bar .button:default {
+    -fx-background-color: -color-primary;
+    -fx-border-color: -color-primary;
+    -fx-text-fill: white;
+}
+
+.app-dialog .button-bar .button:default:hover {
+    -fx-background-color: -color-primary-hover;
+}
+
+/* ---------- Overlay do Dashboard (Navigator.openOverlay) ---------- */
+.overlay-backdrop {
+    -fx-background-color: rgba(15, 23, 42, 0.45);
+}
+
+.overlay-card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.28), 24, 0, 0, 8);
+}
+
+.overlay-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.transparent-scroll,
+.transparent-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+/* ---------- Notas rápidas (diálogos) ---------- */
+.note-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.note-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-text-muted;
+}
+
+/* ---------- Opções de atalhos (diálogo de personalizar do Dashboard) ---------- */
+.shortcut-option {
+    -fx-font-weight: bold;
+}
+
+.shortcut-option-row {
+    -fx-background-color: #F9FAFB;
+    -fx-background-radius: 6;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 6;
+}

@@ -1,6 +1,7 @@
 package com.sgr.utilitytools_v1.clock.alarm;
 
 import com.sgr.utilitytools_v1.util.ScrollStepper;
+import com.sgr.utilitytools_v1.util.Theme;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -76,7 +77,9 @@ public class AlarmEditorController {
         stage.initModality(Modality.WINDOW_MODAL);
         stage.setTitle(existing == null ? "Novo alarme" : "Editar alarme");
         stage.setResizable(false);
-        stage.setScene(new Scene(root));
+        Scene scene = new Scene(root);
+        Theme.apply(scene);
+        stage.setScene(scene);
         controller.stage = stage;
         stage.showAndWait();
 

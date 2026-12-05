@@ -28,12 +28,17 @@
     -fx-text-fill: #0F172A;
 }
 
+/* Foco por teclado numa aba (a ativa sobrescreve logo abaixo) */
 .segment-btn:focused {
+    -fx-background-color: rgba(255, 255, 255, 0.65);
+}
+
+.segment-btn:selected {
     -fx-background-color: #FFFFFF;
     -fx-text-fill: #2563EB;
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 6, 0, 0, 1);
 }
 
-.segment-btn:focused .segment-icon {
+.segment-btn:selected .segment-icon {
     -fx-icon-color: #2563EB;
 }

@@ -21,6 +21,7 @@ import javafx.util.Duration;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.function.Consumer;
 
 public final class Navigator {
 
@@ -29,6 +30,7 @@ public final class Navigator {
     private static StackPane mainPane;
     private static Node currentOverlay;
     private static Object currentController;
+    private static Consumer<View> onViewChanged;
 
     private Navigator() {}
 
@@ -43,11 +45,19 @@ public final class Navigator {
 
     // ==================== NAVEGAÇÃO ====================
 
-    public static void loadView(View view) {
-        loadView(view.path());
+    /** Chamado (na thread da interface) sempre que uma tela é aberta com sucesso; usado pela sidebar. */
+    public static void setOnViewChanged(Consumer<View> listener) {
+        onViewChanged = listener;
     }
 
-    public static void loadView(String fxml) {
+    public static void loadView(View view) {
+        if (loadView(view.path()) && onViewChanged != null) {
+            onViewChanged.accept(view);
+        }
+    }
+
+    /** @return true se a tela foi carregada */
+    public static boolean loadView(String fxml) {
         try {
             URL url = Navigator.class.getResource(fxml);
             if (url == null) {
@@ -58,9 +68,11 @@ public final class Navigator {
             currentOverlay = null;                 // << carrega view: descarta overlay
             currentController = loader.getController();
             mainPane.getChildren().setAll(root);
+            return true;
         } catch (Exception e) {
             LOG.log(System.Logger.Level.ERROR, "Falha ao carregar a tela " + fxml, e);
             Dialogs.error("Erro ao abrir a tela", "Não foi possível carregar a tela solicitada.");
+            return false;
         }
     }
 
@@ -90,7 +102,6 @@ public final class Navigator {
         // 1. Backdrop escurecido cobrindo toda a mainPane
         StackPane backdrop = new StackPane();
         backdrop.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        backdrop.setStyle("-fx-background-color: rgba(15, 23, 42, 0.45);");
         backdrop.getStyleClass().add("overlay-backdrop");
 
         // 2. Cabeçalho
@@ -99,7 +110,7 @@ public final class Navigator {
         btnBack.setOnAction(e -> closeOverlay());
 
         Label lblTitle = new Label(title != null ? title : "");
-        lblTitle.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #111827;");
+        lblTitle.getStyleClass().add("overlay-title");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -112,7 +123,6 @@ public final class Navigator {
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scroll.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
         scroll.getStyleClass().add("transparent-scroll");
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
@@ -121,11 +131,6 @@ public final class Navigator {
         card.setPadding(new Insets(20, 24, 20, 24));
         card.setMaxWidth(1100);                              // não estoura em telas largas
         card.setMaxHeight(Double.MAX_VALUE);
-        card.setStyle(
-                "-fx-background-color: #FFFFFF;" +
-                        "-fx-background-radius: 12;" +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.28), 24, 0, 0, 8);"
-        );
         card.getStyleClass().add("overlay-card");
 
         StackPane.setAlignment(card, Pos.CENTER);

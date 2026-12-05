@@ -1,5 +1,6 @@
 package com.sgr.utilitytools_v1.calendar;
 
+import com.sgr.utilitytools_v1.util.Theme;
 import com.sgr.utilitytools_v1.notification.AppNotification;
 import com.sgr.utilitytools_v1.notification.NotificationCenterService;
 import javafx.animation.PauseTransition;
@@ -173,12 +174,25 @@ public class CalendarController {
 
     // ==================== RENDERIZAÇÃO POR MODO ====================
 
+    /**
+     * Envolve a visão num ScrollPane: se o conteúdo for mais alto que a janela, aparece uma barra de rolagem
+     * em vez de o conteúdo aumentar a altura mínima do layout (o que cortava a barra lateral na visão mensal).
+     */
+    private ScrollPane scrollable(Node content) {
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.getStyleClass().add("transparent-scroll");
+        return scroll;
+    }
+
     public void renderCurrentView() {
         updateHeaderLabels();
         try {
             Node viewNode = switch (currentMode) {
-                case MONTH -> buildMonthView();
-                case WEEK -> buildWeekView();
+                case MONTH -> scrollable(buildMonthView());
+                case WEEK -> scrollable(buildWeekView());
                 case DAY -> buildDayView();
                 case AGENDA -> buildAgendaView();
                 case KANBAN -> buildKanbanView();
@@ -257,7 +271,7 @@ public class CalendarController {
         for (int row = 0; row < 6; row++) {
             RowConstraints rc = new RowConstraints();
             rc.setVgrow(Priority.ALWAYS);
-            rc.setMinHeight(86);
+            rc.setMinHeight(64); // 6 linhas x 86 px + cabeçalho passavam da altura da janela
             grid.getRowConstraints().add(rc);
 
             for (int col = 0; col < 7; col++) {
@@ -286,7 +300,7 @@ public class CalendarController {
                         if (shown < 3) {
                             Label chip = new Label(ev.getInicio().format(TIME_FMT) + " " + ev.getTitulo());
                             chip.getStyleClass().add("calendar-chip-event");
-                            chip.setStyle("-fx-background-color: " + ev.getCategoriaColor() + ";");
+                            chip.setStyle("-category-color: " + ev.getCategoriaColor() + ";");
                             chip.setMaxWidth(Double.MAX_VALUE);
                             chip.setOnMouseClicked(e -> {
                                 e.consume();
@@ -373,7 +387,7 @@ public class CalendarController {
                     VBox card = new VBox(3);
                     card.setPadding(new Insets(8));
                     card.getStyleClass().add("week-event-card");
-                    card.setStyle("-fx-border-color: " + ev.getCategoriaColor() + ";");
+                    card.setStyle("-category-color: " + ev.getCategoriaColor() + ";");
 
                     Label time = new Label(ev.getFormattedTimeRange());
                     time.getStyleClass().add("meta-small");
@@ -448,10 +462,10 @@ public class CalendarController {
                     HBox evRow = new HBox(8);
                     evRow.setPadding(new Insets(6, 10, 6, 10));
                     evRow.getStyleClass().add("day-event-pill");
-                    evRow.setStyle("-fx-background-color: " + ev.getCategoriaColor() + ";");
+                    evRow.setStyle("-category-color: " + ev.getCategoriaColor() + ";");
 
                     Label title = new Label(ev.getFormattedTimeRange() + " — " + ev.getTitulo());
-                    title.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
+                    title.getStyleClass().add("day-event-title");
                     evRow.getChildren().add(title);
                     evRow.setOnMouseClicked(e -> {
                         e.consume();
@@ -573,7 +587,8 @@ public class CalendarController {
                     bar.setMinWidth(4);
                     bar.setPrefWidth(4);
                     bar.setMinHeight(34);
-                    bar.setStyle("-fx-background-color: " + item.accentColor() + "; -fx-background-radius: 2;");
+                    bar.getStyleClass().add("agenda-accent-bar");
+                    bar.setStyle("-accent-color: " + item.accentColor() + ";");
 
                     VBox texts = new VBox(3);
                     Label title = new Label(item.title());
@@ -659,7 +674,7 @@ public class CalendarController {
         topRow.setAlignment(Pos.CENTER_LEFT);
         Label priorityBadge = new Label(task.getPriority().getLabel());
         priorityBadge.getStyleClass().add("priority-badge");
-        priorityBadge.setStyle("-fx-background-color: " + task.getPriority().getColor() + ";");
+        priorityBadge.setStyle("-priority-color: " + task.getPriority().getColor() + ";");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -691,7 +706,7 @@ public class CalendarController {
         Label deadline = new Label(task.getFormattedDeadline());
         deadline.getStyleClass().add("meta-small");
         if (task.isOverdue(LocalDateTime.now())) {
-            deadline.setStyle("-fx-text-fill: #DC2626; -fx-font-weight: bold;");
+            deadline.getStyleClass().add("overdue");
         }
 
         Region bSpacer = new Region();
@@ -749,6 +764,7 @@ public class CalendarController {
 
     private void deleteTaskWithConfirm(CalendarTask task) {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Theme.apply(confirm);
         confirm.setTitle("Excluir Tarefa");
         confirm.setHeaderText("Excluir \"" + task.getTitulo() + "\"?");
         if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
@@ -774,6 +790,7 @@ public class CalendarController {
         boolean isEdit = existing != null && existing.getId() != null;
 
         Dialog<ButtonType> dialog = new Dialog<>();
+        Theme.apply(dialog);
         dialog.setTitle(isEdit ? "Editar Evento" : "Novo Evento");
         dialog.setHeaderText(isEdit ? "Atualizar compromisso e lembretes" : "Cadastrar compromisso com data, horário e lembretes");
 
@@ -878,6 +895,7 @@ public class CalendarController {
         boolean isEdit = existing != null && existing.getId() != null;
 
         Dialog<ButtonType> dialog = new Dialog<>();
+        Theme.apply(dialog);
         dialog.setTitle(isEdit ? "Editar Tarefa" : "Nova Tarefa");
         dialog.setHeaderText("Atividade operacional (Quadro Kanban • sem lembretes)");
 
@@ -999,6 +1017,7 @@ public class CalendarController {
 
     private void showError(String header, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
+        Theme.apply(alert);
         alert.setTitle("Calendar");
         alert.setHeaderText(header);
         alert.setContentText(content);

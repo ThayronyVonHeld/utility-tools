@@ -6,6 +6,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -54,6 +55,9 @@ public class PasswordSafeController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         listaSenhas.setItems(senhas);
+        // A mensagem de erro só ocupa espaço quando existe um texto.
+        lblErro.visibleProperty().bind(lblErro.textProperty().isNotEmpty());
+        lblErro.managedProperty().bind(lblErro.textProperty().isNotEmpty());
         showLogin();
 
         // Ao sair da tela, apaga a senha mestra da memória.
@@ -70,8 +74,11 @@ public class PasswordSafeController implements Initializable {
         boolean firstUse = !store.exists();
         lblLoginTitle.setText(firstUse ? "Crie a senha mestra do cofre" : "Cofre de Senhas");
         btnEntrar.setText(firstUse ? "Criar cofre" : "Entrar");
-        confirmField.setVisible(firstUse);
-        lblConfirmar.setVisible(firstUse);
+        // Esconder só o campo deixava o espaço dele (e o do VBox que o envolve) vazio no meio do cartão:
+        // esconde o contêiner inteiro e tira do layout (managed).
+        Node confirmBox = confirmField.getParent();
+        confirmBox.setVisible(firstUse);
+        confirmBox.setManaged(firstUse);
         lblErro.setText("");
         masterField.clear();
         confirmField.clear();

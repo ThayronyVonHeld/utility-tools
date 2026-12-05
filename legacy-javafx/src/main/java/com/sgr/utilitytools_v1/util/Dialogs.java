@@ -1,5 +1,7 @@
 package com.sgr.utilitytools_v1.util;
 
+import com.sgr.utilitytools_v1.util.Theme;
+
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 
@@ -27,6 +29,7 @@ public final class Dialogs {
     private static void show(Alert.AlertType type, String title, String message) {
         Platform.runLater(() -> {
             Alert alert = new Alert(type);
+            Theme.apply(alert);
             alert.setTitle(title);
             alert.setHeaderText(title);
             alert.setContentText(message);

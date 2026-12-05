@@ -96,13 +96,13 @@
 
                         <HBox fx:id="daysBox" alignment="CENTER" spacing="6.0">
                             <children>
-                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Dom" />
-                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Seg" />
-                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Ter" />
-                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Qua" />
-                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Qui" />
-                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Sex" />
-                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" prefWidth="36.0" styleClass="bottonCircle" text="Sáb" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" minWidth="-Infinity" prefWidth="44.0" styleClass="bottonCircle" text="Dom" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" minWidth="-Infinity" prefWidth="44.0" styleClass="bottonCircle" text="Seg" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" minWidth="-Infinity" prefWidth="44.0" styleClass="bottonCircle" text="Ter" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" minWidth="-Infinity" prefWidth="44.0" styleClass="bottonCircle" text="Qua" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" minWidth="-Infinity" prefWidth="44.0" styleClass="bottonCircle" text="Qui" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" minWidth="-Infinity" prefWidth="44.0" styleClass="bottonCircle" text="Sex" />
+                                <ToggleButton mnemonicParsing="false" prefHeight="34.0" minWidth="-Infinity" prefWidth="44.0" styleClass="bottonCircle" text="Sáb" />
                             </children>
                         </HBox>
                     </children>

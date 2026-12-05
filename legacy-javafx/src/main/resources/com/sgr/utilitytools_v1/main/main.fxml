@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -14,7 +15,7 @@
 <BorderPane prefHeight="680.0" prefWidth="1120.0" styleClass="app-shell" stylesheets="@main.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sgr.utilitytools_v1.app.MainController">
 
     <top>
-        <HBox alignment="CENTER_LEFT" prefHeight="46.0" spacing="12.0" styleClass="top-bar">
+        <HBox fx:id="topBar" alignment="CENTER_LEFT" prefHeight="46.0" spacing="12.0" styleClass="top-bar">
             <padding>
                 <Insets left="14.0" right="12.0" />
             </padding>
@@ -23,6 +24,9 @@
                     <graphic>
                         <FontIcon iconLiteral="fas-bars" iconSize="14" styleClass="nav-icon" />
                     </graphic>
+                    <tooltip>
+                        <Tooltip text="Recolher/expandir menu" />
+                    </tooltip>
                 </Button>
 
                 <HBox alignment="CENTER_LEFT" spacing="8.0">
@@ -39,16 +43,25 @@
                             <graphic>
                                 <FontIcon iconLiteral="fas-minus" iconSize="11" styleClass="window-icon" />
                             </graphic>
+                            <tooltip>
+                                <Tooltip text="Minimizar" />
+                            </tooltip>
                         </Button>
-                        <Button onAction="#toggleMaximize" styleClass="window-btn, window-btn-neutral">
+                        <Button fx:id="btnMaximize" onAction="#toggleMaximize" styleClass="window-btn, window-btn-neutral">
                             <graphic>
                                 <FontIcon iconLiteral="far-square" iconSize="11" styleClass="window-icon" />
                             </graphic>
+                            <tooltip>
+                                <Tooltip text="Maximizar" />
+                            </tooltip>
                         </Button>
                         <Button onAction="#exit" styleClass="window-btn, window-btn-close">
                             <graphic>
                                 <FontIcon iconLiteral="fas-times" iconSize="12" styleClass="window-icon" />
                             </graphic>
+                            <tooltip>
+                                <Tooltip text="Fechar" />
+                            </tooltip>
                         </Button>
                     </children>
                 </HBox>
@@ -64,19 +77,19 @@
             <children>
                 <Label styleClass="sidebar-section-label" text="PRINCIPAL" />
 
-                <Button alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openDashboard" styleClass="nav-item" text="Dashboard">
+                <Button fx:id="navDashboard" alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openDashboard" styleClass="nav-item" text="Dashboard">
                     <graphic>
                         <FontIcon iconLiteral="fas-th-large" iconSize="14" styleClass="nav-icon" />
                     </graphic>
                 </Button>
 
-                <Button alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openCalendar" styleClass="nav-item" text="Calendário">
+                <Button fx:id="navCalendar" alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openCalendar" styleClass="nav-item" text="Calendário">
                     <graphic>
                         <FontIcon iconLiteral="fas-calendar-alt" iconSize="14" styleClass="nav-icon" />
                     </graphic>
                 </Button>
 
-                <Button alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openDocuments" styleClass="nav-item" text="Documentos CT">
+                <Button fx:id="navDocuments" alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openDocuments" styleClass="nav-item" text="Documentos CT">
                     <graphic>
                         <FontIcon iconLiteral="fas-folder-open" iconSize="14" styleClass="nav-icon" />
                     </graphic>
@@ -88,19 +101,19 @@
                     </VBox.margin>
                 </Label>
 
-                <Button alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openSafe" styleClass="nav-item" text="Cofre de Senhas">
+                <Button fx:id="navSafe" alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openSafe" styleClass="nav-item" text="Cofre de Senhas">
                     <graphic>
                         <FontIcon iconLiteral="fas-shield-alt" iconSize="14" styleClass="nav-icon" />
                     </graphic>
                 </Button>
 
-                <Button alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openPhoneContacts" styleClass="nav-item" text="Contatos e Ramais">
+                <Button fx:id="navContacts" alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openPhoneContacts" styleClass="nav-item" text="Contatos e Ramais">
                     <graphic>
                         <FontIcon iconLiteral="fas-address-book" iconSize="14" styleClass="nav-icon" />
                     </graphic>
                 </Button>
 
-                <Button alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openClock" styleClass="nav-item" text="Relógio">
+                <Button fx:id="navClock" alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#openClock" styleClass="nav-item" text="Relógio">
                     <graphic>
                         <FontIcon iconLiteral="fas-clock" iconSize="14" styleClass="nav-icon" />
                     </graphic>

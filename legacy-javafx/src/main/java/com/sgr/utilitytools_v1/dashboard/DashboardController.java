@@ -1,5 +1,6 @@
 package com.sgr.utilitytools_v1.dashboard;
 
+import com.sgr.utilitytools_v1.util.Theme;
 import com.sgr.utilitytools_v1.dashboard.DashboardModels.AlarmsOverview;
 import com.sgr.utilitytools_v1.dashboard.DashboardModels.DashboardAlarmSummary;
 import com.sgr.utilitytools_v1.dashboard.DashboardModels.UpcomingAgendaCardItem;
@@ -143,10 +144,11 @@ public class DashboardController {
         iconBox.setMinSize(38, 38);
         iconBox.setPrefSize(38, 38);
         iconBox.getStyleClass().add("shortcut-icon-box");
-        iconBox.setStyle("-fx-background-color: " + shortcut.getAccentColor() + "1A;");
+        // Só passa a cor do atalho como dado; o visual fica no CSS (.shortcut-icon-box / .shortcut-icon-label).
+        iconBox.setStyle("-accent-color: " + shortcut.getAccentColor() + "; -accent-soft: " + shortcut.getAccentColor() + "1A;");
 
         Label iconLbl = new Label(shortcut.getBadgeSymbol());
-        iconLbl.setStyle("-fx-font-size: 16px; -fx-text-fill: " + shortcut.getAccentColor() + ";");
+        iconLbl.getStyleClass().add("shortcut-icon-label");
         iconBox.getChildren().add(iconLbl);
 
         VBox labels = new VBox(2);
@@ -171,6 +173,7 @@ public class DashboardController {
             List<DashboardShortcut> current = new ArrayList<>(dashboardService.getSelectedShortcuts());
 
             Dialog<ButtonType> dialog = new Dialog<>();
+            Theme.apply(dialog);
             dialog.setTitle("Personalizar Atalhos Rápidos");
             dialog.setHeaderText("Escolha e ordene os cards de acesso rápido do Dashboard");
 
@@ -201,7 +204,7 @@ public class DashboardController {
                         CheckBox cb = checkMap.computeIfAbsent(sc, k -> {
                             CheckBox box = new CheckBox(sc.getBadgeSymbol() + "  " + sc.getTitle());
                             box.setSelected(current.contains(sc));
-                            box.setStyle("-fx-font-weight: bold;");
+                            box.getStyleClass().add("shortcut-option");
                             return box;
                         });
 
@@ -227,7 +230,7 @@ public class DashboardController {
                         HBox row = new HBox(8, cb, spacer, btnUp, btnDown);
                         row.setAlignment(Pos.CENTER_LEFT);
                         row.setPadding(new Insets(6, 10, 6, 10));
-                        row.setStyle("-fx-background-color: #F9FAFB; -fx-border-color: #E5E7EB; -fx-border-radius: 6; -fx-background-radius: 6;");
+                        row.getStyleClass().add("shortcut-option-row");
                         rowsContainer.getChildren().add(row);
                     }
                 }
@@ -487,6 +490,7 @@ public class DashboardController {
 
     private void showError(String header, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
+        Theme.apply(alert);
         alert.setTitle("Dashboard");
         alert.setHeaderText(header);
         alert.setContentText(content);

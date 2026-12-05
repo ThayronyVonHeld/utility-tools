@@ -257,3 +257,15 @@
     -fx-background-radius: 14;
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.25), 24, 0, 0, 8);
 }No
+
+/* Cor do atalho vem do Java como dado (-accent-color / -accent-soft); o visual fica aqui */
+.shortcut-icon-box {
+    -accent-color: #2563EB;
+    -accent-soft: #2563EB1A;
+    -fx-background-color: -accent-soft;
+}
+
+.shortcut-icon-label {
+    -fx-font-size: 16px;
+    -fx-text-fill: -accent-color;
+}

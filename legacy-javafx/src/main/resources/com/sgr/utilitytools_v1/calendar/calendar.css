@@ -282,3 +282,40 @@
 .transparent-scroll > .viewport {
     -fx-background-color: transparent;
 }
+
+/* A cor da categoria/prioridade vem do Java como dado (-category-color etc.); o visual fica aqui */
+.calendar-chip-event {
+    -category-color: #2563EB;
+    -fx-background-color: -category-color;
+}
+
+.week-event-card {
+    -category-color: #2563EB;
+    -fx-border-color: -category-color;
+}
+
+.day-event-pill {
+    -category-color: #2563EB;
+    -fx-background-color: -category-color;
+}
+
+.day-event-title {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.agenda-accent-bar {
+    -accent-color: #94A3B8;
+    -fx-background-color: -accent-color;
+    -fx-background-radius: 2;
+}
+
+.priority-badge {
+    -priority-color: #64748B;
+    -fx-background-color: -priority-color;
+}
+
+.meta-small.overdue {
+    -fx-text-fill: #DC2626;
+    -fx-font-weight: bold;
+}

@@ -1,5 +1,6 @@
 package com.sgr.utilitytools_v1.documents;
 
+import com.sgr.utilitytools_v1.util.Theme;
 import com.sgr.utilitytools_v1.util.Dialogs;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -211,6 +212,7 @@ public class DocumentsController implements Initializable {
                 "Remover \"" + doc.getOriginalName() + "\" da biblioteca?\nA cópia guardada pela aplicação será apagada "
                         + "(o arquivo original não é afetado).",
                 ButtonType.OK, ButtonType.CANCEL);
+        Theme.apply(alert);
         alert.setTitle("Remover documento");
         alert.setHeaderText("Remover documento");
         alert.showAndWait().filter(b -> b == ButtonType.OK).ifPresent(b -> {

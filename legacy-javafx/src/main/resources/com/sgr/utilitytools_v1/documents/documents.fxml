@@ -26,6 +26,7 @@
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="+ Adicionar"
                         onAction="#addDocuments"
+                        minWidth="-Infinity"
                         styleClass="primary-button"/>
             </HBox>
 
@@ -35,38 +36,46 @@
                            prefHeight="35"
                            HBox.hgrow="ALWAYS"/>
 
-                <Label text="Formato"/>
+                <Label text="Formato" minWidth="-Infinity"/>
 
                 <ChoiceBox fx:id="formatChoice"
-                           prefWidth="100"
-                           prefHeight="35"/>
-            </HBox>
-
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label text="Inserido de"/>
-
-                <DatePicker fx:id="fromDate" prefWidth="140"/>
-
-                <Label text="até"/>
-
-                <DatePicker fx:id="toDate" prefWidth="140"/>
-
-                <Region HBox.hgrow="ALWAYS"/>
-
-                <Label text="Ordenar por"/>
-
-                <ChoiceBox fx:id="sortChoice"
+                           minWidth="-Infinity"
                            prefWidth="110"
                            prefHeight="35"/>
-
-                <Button fx:id="directionButton"
-                        text="↓"
-                        onAction="#toggleDirection"
-                        prefWidth="45"/>
-
-                <Button text="Limpar filtros"
-                        onAction="#clearFilters"/>
             </HBox>
+
+            <!-- FlowPane: se a janela estiver estreita, o grupo de ordenação passa para a linha de baixo
+                 em vez de cortar os rótulos ("Inserido...", "Ordenar ...", "Limpar filt...") -->
+            <FlowPane hgap="24" vgap="8" alignment="CENTER_LEFT">
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Inserido de" minWidth="-Infinity"/>
+
+                    <DatePicker fx:id="fromDate" promptText="dd/mm/aaaa" minWidth="-Infinity" prefWidth="150"/>
+
+                    <Label text="até" minWidth="-Infinity"/>
+
+                    <DatePicker fx:id="toDate" promptText="dd/mm/aaaa" minWidth="-Infinity" prefWidth="150"/>
+                </HBox>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Ordenar por" minWidth="-Infinity"/>
+
+                    <ChoiceBox fx:id="sortChoice"
+                               minWidth="-Infinity"
+                               prefWidth="110"
+                               prefHeight="35"/>
+
+                    <Button fx:id="directionButton"
+                            text="↓"
+                            onAction="#toggleDirection"
+                            minWidth="-Infinity"
+                            prefWidth="45"/>
+
+                    <Button text="Limpar filtros"
+                            onAction="#clearFilters"
+                            minWidth="-Infinity"/>
+                </HBox>
+            </FlowPane>
 
             <Label fx:id="countLabel" styleClass="muted"/>
 

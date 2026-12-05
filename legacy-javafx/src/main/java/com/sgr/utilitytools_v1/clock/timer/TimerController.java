@@ -49,7 +49,9 @@ public class TimerController {
 
     private void updateLabel() {
         timeLabel.setText(TimeFormat.hms(service.getRemainingSeconds()));
-        bgArc.setLength(360 * service.getPreciseProgress());
+        double progress = service.getPreciseProgress();
+        bgArc.setLength(360 * progress);
+        bgArc.setVisible(progress > 0); // arco de comprimento 0 com ponta arredondada vira um pontinho
     }
 
     @FXML

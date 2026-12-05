@@ -44,7 +44,7 @@ public class WindowResizeHelper {
     }
 
     private void handleMouseMoved(MouseEvent event) {
-        if (stage.isMaximized() || resizing) {
+        if (WindowControls.isMaximized(stage) || resizing) {
             scene.setCursor(Cursor.DEFAULT);
             return;
         }
@@ -65,7 +65,7 @@ public class WindowResizeHelper {
     }
 
     private void handleMousePressed(MouseEvent event) {
-        if (stage.isMaximized()) return;
+        if (WindowControls.isMaximized(stage)) return;
 
         detectEdge(event);
 
@@ -127,27 +127,6 @@ public class WindowResizeHelper {
 
     private void handleMouseReleased(MouseEvent event) {
         resizing = false;
-    }
-
-
-    public static void enableWindowDrag(Stage stage, Scene dragArea) {
-
-        final double[] offsetX = {0};
-        final double[] offsetY = {0};
-
-        dragArea.setOnMousePressed(event -> {
-            if (stage.isMaximized()) return;
-
-            offsetX[0] = event.getScreenX() - stage.getX();
-            offsetY[0] = event.getScreenY() - stage.getY();
-        });
-
-        dragArea.setOnMouseDragged(event -> {
-            if (stage.isMaximized()) return;
-
-            stage.setX(event.getScreenX() - offsetX[0]);
-            stage.setY(event.getScreenY() - offsetY[0]);
-        });
     }
 
 }

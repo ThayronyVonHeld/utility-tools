@@ -6,6 +6,7 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
@@ -24,8 +25,15 @@
             <children>
                 <StackPane>
                     <children>
-                        <Circle fx:id="bgCircle" radius="116.0" styleClass="bg-circle" />
-                        <Arc fx:id="bgArc" length="360.0" radiusX="116.0" radiusY="116.0" startAngle="90.0" strokeLineCap="ROUND" styleClass="bg-arc" />
+                        <!-- O anel fica num Pane de tamanho fixo, com o centro em coordenadas fixas (126,126).
+                             Antes, o Arc ficava direto no StackPane, que centraliza pelo "bounds" do desenho visível:
+                             conforme o arco encolhia, o StackPane o re-centralizava e ele saía de cima do círculo. -->
+                        <Pane maxHeight="252.0" maxWidth="252.0" minHeight="252.0" minWidth="252.0" prefHeight="252.0" prefWidth="252.0">
+                            <children>
+                                <Circle fx:id="bgCircle" centerX="126.0" centerY="126.0" radius="116.0" styleClass="bg-circle" />
+                                <Arc fx:id="bgArc" centerX="126.0" centerY="126.0" length="360.0" radiusX="116.0" radiusY="116.0" startAngle="90.0" strokeLineCap="ROUND" styleClass="bg-arc" />
+                            </children>
+                        </Pane>
                         <VBox alignment="CENTER" spacing="2.0">
                             <Label fx:id="timeLabel" onMouseClicked="#OpenSelectTimer" styleClass="ring-time-label" text="00:00:00" />
                             <Label styleClass="ring-hint-label" text="Clique para editar" />

@@ -63,7 +63,7 @@
                     <!-- Card 2: Próximos Eventos -->
                     <VBox spacing="14.0" styleClass="dashboard-card" GridPane.columnIndex="0">
                         <HBox alignment="CENTER_LEFT" spacing="8.0">
-                            <Label styleClass="card-header-title" text="Próximos eventos" />
+                            <Label minWidth="-Infinity" styleClass="card-header-title" text="Próximos eventos" />
                             <Region HBox.hgrow="ALWAYS" />
                             <Label styleClass="header-pill-neutral" text="Agenda" />
                         </HBox>
@@ -78,7 +78,7 @@
                     <!-- Card 3: Alarmes Ativos -->
                     <VBox spacing="14.0" styleClass="dashboard-card" GridPane.columnIndex="1">
                         <HBox alignment="CENTER_LEFT" spacing="8.0">
-                            <Label styleClass="card-header-title" text="Alarmes ativos" />
+                            <Label minWidth="-Infinity" styleClass="card-header-title" text="Alarmes ativos" />
                             <Region HBox.hgrow="ALWAYS" />
                             <Label fx:id="lblActiveAlarmsBadge" styleClass="header-pill-active" text="0 ativos" />
                         </HBox>
@@ -93,7 +93,7 @@
                     <!-- Card 4: Notas Rápidas -->
                     <VBox spacing="14.0" styleClass="dashboard-card" GridPane.columnIndex="2">
                         <HBox alignment="CENTER_LEFT" spacing="8.0">
-                            <Label styleClass="card-header-title" text="Notas rápidas" />
+                            <Label minWidth="-Infinity" styleClass="card-header-title" text="Notas rápidas" />
                             <Region HBox.hgrow="ALWAYS" />
                             <Label styleClass="header-pill-neutral" text="Recentes" />
                         </HBox>

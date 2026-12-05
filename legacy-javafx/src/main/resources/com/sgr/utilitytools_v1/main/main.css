@@ -153,3 +153,23 @@
     -fx-pref-height: 0;
     -fx-opacity: 0;
 }
+/* Item da sidebar da tela aberta */
+.nav-item-active {
+    -fx-background-color: #EFF6FF;
+    -fx-text-fill: #1D4ED8;
+}
+
+.nav-item-active .nav-icon {
+    -fx-icon-color: #2563EB;
+}
+
+/* Foco por teclado visível (fundo suave: não deixa borda "presa" depois de um clique) */
+.nav-item:focused,
+.icon-nav-btn:focused,
+.window-btn:focused {
+    -fx-background-color: #F1F5F9;
+}
+
+.nav-item-active:focused {
+    -fx-background-color: #EFF6FF;
+}

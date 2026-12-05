@@ -50,14 +50,17 @@
     -fx-background-color: #DCE7F5;
 }
 
+/* Antes: "-fx-background-color: #2563EB hover: #1D4ED8;" era CSS inválido e era descartado;
+   o botão ficava com o fundo branco do .button e o texto branco (invisível). */
 .primary-button {
-    -fx-background-color: #2563EB hover: #1D4ED8;
+    -fx-background-color: #2563EB;
     -fx-text-fill: white;
+    -fx-font-weight: bold;
     -fx-border-color: transparent;
 }
 
 .primary-button:hover {
-    -fx-background-color: #1976D2;
+    -fx-background-color: #1D4ED8;
 }
 
 /* ==============================
