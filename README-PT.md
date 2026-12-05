@@ -73,13 +73,25 @@ Requisitos:
 
 * Java 21+ (o JavaFX 21 vem pelo Maven)
 
+### Interface
+
+* A janela tem barra de título própria (arraste para mover, duplo clique para maximizar, redimensione pelas bordas). Maximizar respeita a barra de tarefas.
+* A barra lateral destaca a tela aberta, mostra dicas ao recolher e é recolhida pelo botão de menu.
+* Todas as cores e os componentes compartilhados (botões, campos, diálogos, dicas) ficam em `app/theme.css`; toda janela, diálogo e o editor de alarme carregam o tema por `Theme.apply(...)`. Os CSS das telas só sobrescrevem o que é específico delas.
+* O código Java não define estilos visuais: ele adiciona classes de estilo. Só as cores escolhidas pelo usuário (categorias do calendário, cor dos atalhos) vão como variáveis CSS (`-category-color`, `-accent-color`).
+
 ### Onde ficam os dados
 
-Tudo fica em uma única pasta, `~/.utilitytools/` (calendário, notas rápidas, dashboard, alarmes, contatos, documentos, cofre criptografado e `config.properties`).
-Os dados de versões antigas, que ficavam em `~/.utility-tools/`, são movidos para lá automaticamente na primeira execução.
+Tudo fica em uma única pasta dentro de Documentos: `Documentos/UtilityTools/`
+(calendário, notas rápidas, dashboard, alarmes, contatos, documentos, cofre criptografado e `config.properties`).
+A pasta Documentos é descoberta automaticamente (funciona também quando ela está redirecionada para o OneDrive ou tem o nome traduzido).
+Para usar outro local, inicie o app com `-Dutilitytools.dataDir=/caminho` ou defina a variável `UTILITYTOOLS_DATA_DIR`.
 
-Os botões Intranet e Folha de Ponto pedem o endereço no primeiro uso e o guardam em `config.properties`;
-clique com o botão direito no botão e escolha "Alterar endereço..." para mudar depois.
+Os dados de versões antigas (`~/.utilitytools/` e `~/.utility-tools/`) são movidos para lá automaticamente na primeira execução,
+e nada que já exista na pasta nova é sobrescrito.
+
+Os endereços da Intranet e da Folha de Ponto vêm do `config.properties`; para trocar os padrões, crie
+`Documentos/UtilityTools/config.properties` com `intranet.url=...` e `timesheet.url=...`.
 
 ---
 

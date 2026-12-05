@@ -74,13 +74,25 @@ Requirements:
 
 * Java 21+ (JavaFX 21 comes through Maven)
 
+### Interface
+
+* The window has its own title bar (drag it to move, double-click to maximize, resize from the edges). Maximizing respects the taskbar.
+* The sidebar highlights the open screen, shows tooltips when collapsed and can be collapsed with the menu button.
+* All colors and shared components (buttons, fields, dialogs, tooltips) live in `app/theme.css`; every window, dialog and the alarm editor loads it through `Theme.apply(...)`. Screen CSS files only override what is specific to that screen.
+* Java code does not set visual styles: it adds style classes. Only user-chosen colors (calendar categories, shortcut accent) are passed as CSS variables (`-category-color`, `-accent-color`).
+
 ### Where data is stored
 
-Everything lives in a single folder, `~/.utilitytools/` (calendar, quick notes, dashboard, alarms, contacts, documents, encrypted vault and `config.properties`).
-Data from older versions kept in `~/.utility-tools/` is moved there automatically on the first run.
+Everything lives in a single folder inside your Documents folder: `Documents/UtilityTools/`
+(calendar, quick notes, dashboard, alarms, contacts, documents, encrypted vault and `config.properties`).
+The Documents folder is found automatically (it also works when it is redirected to OneDrive or has a translated name).
+To use another location, start the app with `-Dutilitytools.dataDir=/some/path` or set `UTILITYTOOLS_DATA_DIR`.
 
-The Intranet and Timesheet buttons ask for the address on first use and save it in `config.properties`;
-right-click the button and choose "Alterar endereço..." to change it later.
+Data from older versions (`~/.utilitytools/` and `~/.utility-tools/`) is moved there automatically on the first run,
+and nothing that already exists in the new folder is overwritten.
+
+The Intranet and Timesheet addresses come from `config.properties`; to override the defaults, create
+`Documents/UtilityTools/config.properties` with `intranet.url=...` and `timesheet.url=...`.
 
 ---
 
